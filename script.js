@@ -1,129 +1,129 @@
 /* =========================================================
-   GEEKMARKET — Логіка каталогу, пошуку, кошика та замовлення
+   GEEKMARKET вЂ” Р›РѕРіС–РєР° РєР°С‚Р°Р»РѕРіСѓ, РїРѕС€СѓРєСѓ, РєРѕС€РёРєР° С‚Р° Р·Р°РјРѕРІР»РµРЅРЅСЏ
    ========================================================= */
 
 /**
- * Масив товарів.
- * Щоб додати фото з папки img/, впиши шлях у поле image, наприклад: "img/gojo.jpg".
- * Якщо image порожнє (""), автоматично рендериться стильна кібер-заглушка з емодзі.
+ * РњР°СЃРёРІ С‚РѕРІР°СЂС–РІ.
+ * Р©РѕР± РґРѕРґР°С‚Рё С„РѕС‚Рѕ Р· РїР°РїРєРё img/, РІРїРёС€Рё С€Р»СЏС… Сѓ РїРѕР»Рµ image, РЅР°РїСЂРёРєР»Р°Рґ: "img/gojo.jpg".
+ * РЇРєС‰Рѕ image РїРѕСЂРѕР¶РЅС” (""), Р°РІС‚РѕРјР°С‚РёС‡РЅРѕ СЂРµРЅРґРµСЂРёС‚СЊСЃСЏ СЃС‚РёР»СЊРЅР° РєС–Р±РµСЂ-Р·Р°РіР»СѓС€РєР° Р· РµРјРѕРґР·С–.
  */
 const products = [
   {
     id: 1,
-    title: "Фігурка Годжо Сатору (Jujutsu Kaisen)",
+    title: "Р¤С–РіСѓСЂРєР° Р“РѕРґР¶Рѕ РЎР°С‚РѕСЂСѓ (Jujutsu Kaisen)",
     price: 1490,
     categories: ["figures", "anime"],
-    categoryLabel: "Фігурки",
-    fandom: "Магічна битва Jujutsu Kaisen Годжо Сатору аніме",
-    description: "Деталізована колекційна фігурка найсильнішого мага заввишки 21 см.",
+    categoryLabel: "Р¤С–РіСѓСЂРєРё",
+    fandom: "РњР°РіС–С‡РЅР° Р±РёС‚РІР° Jujutsu Kaisen Р“РѕРґР¶Рѕ РЎР°С‚РѕСЂСѓ Р°РЅС–РјРµ",
+    description: "Р”РµС‚Р°Р»С–Р·РѕРІР°РЅР° РєРѕР»РµРєС†С–Р№РЅР° С„С–РіСѓСЂРєР° РЅР°Р№СЃРёР»СЊРЅС–С€РѕРіРѕ РјР°РіР° Р·Р°РІРІРёС€РєРё 21 СЃРј.",
     emoji: "???",
     image: "",
     isNew: true
   },
   {
     id: 2,
-    title: "Фігурка Райден Сьоґун (Genshin Impact)",
+    title: "Р¤С–РіСѓСЂРєР° Р Р°Р№РґРµРЅ РЎСЊРѕТ‘СѓРЅ (Genshin Impact)",
     price: 1650,
     categories: ["figures", "games"],
-    categoryLabel: "Фігурки",
-    fandom: "Genshin Impact Геншин Імпакт Райден Інадзума ігри",
-    description: "Ефектна фігурка Електро Архонта з катаною Мусо но Хітотачі.",
+    categoryLabel: "Р¤С–РіСѓСЂРєРё",
+    fandom: "Genshin Impact Р“РµРЅС€РёРЅ Р†РјРїР°РєС‚ Р Р°Р№РґРµРЅ Р†РЅР°РґР·СѓРјР° С–РіСЂРё",
+    description: "Р•С„РµРєС‚РЅР° С„С–РіСѓСЂРєР° Р•Р»РµРєС‚СЂРѕ РђСЂС…РѕРЅС‚Р° Р· РєР°С‚Р°РЅРѕСЋ РњСѓСЃРѕ РЅРѕ РҐС–С‚РѕС‚Р°С‡С–.",
     emoji: "?",
     image: "",
     isNew: true
   },
   {
     id: 3,
-    title: "Дакімакура Незуко Камадо (150?50 см)",
+    title: "Р”Р°РєС–РјР°РєСѓСЂР° РќРµР·СѓРєРѕ РљР°РјР°РґРѕ (150?50 СЃРј)",
     price: 980,
     categories: ["anime"],
-    categoryLabel: "Аніме",
-    fandom: "Клинок, що знищує демонів Demon Slayer Незуко Танджиро аніме",
-    description: "Двостороння м’яка наволочка з приємного габардину, яскравий друк.",
+    categoryLabel: "РђРЅС–РјРµ",
+    fandom: "РљР»РёРЅРѕРє, С‰Рѕ Р·РЅРёС‰СѓС” РґРµРјРѕРЅС–РІ Demon Slayer РќРµР·СѓРєРѕ РўР°РЅРґР¶РёСЂРѕ Р°РЅС–РјРµ",
+    description: "Р”РІРѕСЃС‚РѕСЂРѕРЅРЅСЏ РјвЂ™СЏРєР° РЅР°РІРѕР»РѕС‡РєР° Р· РїСЂРёС”РјРЅРѕРіРѕ РіР°Р±Р°СЂРґРёРЅСѓ, СЏСЃРєСЂР°РІРёР№ РґСЂСѓРє.",
     emoji: "??",
     image: "",
     isNew: false
   },
   {
     id: 4,
-    title: "Манґа «Людина-бензопила» Том 1",
+    title: "РњР°РЅТ‘Р° В«Р›СЋРґРёРЅР°-Р±РµРЅР·РѕРїРёР»Р°В» РўРѕРј 1",
     price: 320,
     categories: ["anime"],
-    categoryLabel: "Аніме",
-    fandom: "Людина бензопила Chainsaw Man Денджі Почіта манга аніме",
-    description: "Перший том культової історії про Денджі з якісною палітуркою.",
+    categoryLabel: "РђРЅС–РјРµ",
+    fandom: "Р›СЋРґРёРЅР° Р±РµРЅР·РѕРїРёР»Р° Chainsaw Man Р”РµРЅРґР¶С– РџРѕС‡С–С‚Р° РјР°РЅРіР° Р°РЅС–РјРµ",
+    description: "РџРµСЂС€РёР№ С‚РѕРј РєСѓР»СЊС‚РѕРІРѕС— С–СЃС‚РѕСЂС–С— РїСЂРѕ Р”РµРЅРґР¶С– Р· СЏРєС–СЃРЅРѕСЋ РїР°Р»С–С‚СѓСЂРєРѕСЋ.",
     emoji: "??",
     image: "",
     isNew: true
   },
   {
     id: 5,
-    title: "Набір значків Cyberpunk: Edgerunners",
+    title: "РќР°Р±С–СЂ Р·РЅР°С‡РєС–РІ Cyberpunk: Edgerunners",
     price: 260,
     categories: ["games", "accessories"],
-    categoryLabel: "Аксесуари та значки",
-    fandom: "Cyberpunk 2077 Edgerunners Кіберпанк Девід Люсі Ребекка ігри значки",
-    description: "Комплект із 4 металевих пінів з неоновим покриттям на рюкзак чи худі.",
+    categoryLabel: "РђРєСЃРµСЃСѓР°СЂРё С‚Р° Р·РЅР°С‡РєРё",
+    fandom: "Cyberpunk 2077 Edgerunners РљС–Р±РµСЂРїР°РЅРє Р”РµРІС–Рґ Р›СЋСЃС– Р РµР±РµРєРєР° С–РіСЂРё Р·РЅР°С‡РєРё",
+    description: "РљРѕРјРїР»РµРєС‚ С–Р· 4 РјРµС‚Р°Р»РµРІРёС… РїС–РЅС–РІ Р· РЅРµРѕРЅРѕРІРёРј РїРѕРєСЂРёС‚С‚СЏРј РЅР° СЂСЋРєР·Р°Рє С‡Рё С…СѓРґС–.",
     emoji: "??",
     image: "",
     isNew: true
   },
   {
     id: 6,
-    title: "Плюшевий Почіта (Chainsaw Man, 25 см)",
+    title: "РџР»СЋС€РµРІРёР№ РџРѕС‡С–С‚Р° (Chainsaw Man, 25 СЃРј)",
     price: 590,
     categories: ["anime", "accessories"],
-    categoryLabel: "Аніме",
-    fandom: "Людина бензопила Chainsaw Man Почіта іграшка аніме",
-    description: "Неймовірно м’який демон-бензопила, який прикрасить твоє ліжко чи стіл.",
+    categoryLabel: "РђРЅС–РјРµ",
+    fandom: "Р›СЋРґРёРЅР° Р±РµРЅР·РѕРїРёР»Р° Chainsaw Man РџРѕС‡С–С‚Р° С–РіСЂР°С€РєР° Р°РЅС–РјРµ",
+    description: "РќРµР№РјРѕРІС–СЂРЅРѕ РјвЂ™СЏРєРёР№ РґРµРјРѕРЅ-Р±РµРЅР·РѕРїРёР»Р°, СЏРєРёР№ РїСЂРёРєСЂР°СЃРёС‚СЊ С‚РІРѕС” Р»С–Р¶РєРѕ С‡Рё СЃС‚С–Р».",
     emoji: "??",
     image: "",
     isNew: false
   },
   {
     id: 7,
-    title: "Пов’язка шинобі Конохи (Наруто)",
+    title: "РџРѕРІвЂ™СЏР·РєР° С€РёРЅРѕР±С– РљРѕРЅРѕС…Рё (РќР°СЂСѓС‚Рѕ)",
     price: 240,
     categories: ["anime", "accessories"],
-    categoryLabel: "Аксесуари та значки",
-    fandom: "Наруто Naruto Шиппуден Коноха Саске Ітачі аніме аксесуари",
-    description: "Металева пластина з гравіюванням Прихованого Листа на щільній тканині.",
+    categoryLabel: "РђРєСЃРµСЃСѓР°СЂРё С‚Р° Р·РЅР°С‡РєРё",
+    fandom: "РќР°СЂСѓС‚Рѕ Naruto РЁРёРїРїСѓРґРµРЅ РљРѕРЅРѕС…Р° РЎР°СЃРєРµ Р†С‚Р°С‡С– Р°РЅС–РјРµ Р°РєСЃРµСЃСѓР°СЂРё",
+    description: "РњРµС‚Р°Р»РµРІР° РїР»Р°СЃС‚РёРЅР° Р· РіСЂР°РІС–СЋРІР°РЅРЅСЏРј РџСЂРёС…РѕРІР°РЅРѕРіРѕ Р›РёСЃС‚Р° РЅР° С‰С–Р»СЊРЅС–Р№ С‚РєР°РЅРёРЅС–.",
     emoji: "??",
     image: "",
     isNew: false
   },
   {
     id: 8,
-    title: "Акриловий стенд Ху Тао (Genshin Impact)",
+    title: "РђРєСЂРёР»РѕРІРёР№ СЃС‚РµРЅРґ РҐСѓ РўР°Рѕ (Genshin Impact)",
     price: 310,
     categories: ["games", "accessories"],
-    categoryLabel: "Ігри",
-    fandom: "Genshin Impact Геншин Ху Тао Лі Юе ігри стенд",
-    description: "Стильна двошарова акрилова фігурка для робочого столу або полиці.",
+    categoryLabel: "Р†РіСЂРё",
+    fandom: "Genshin Impact Р“РµРЅС€РёРЅ РҐСѓ РўР°Рѕ Р›С– Р®Рµ С–РіСЂРё СЃС‚РµРЅРґ",
+    description: "РЎС‚РёР»СЊРЅР° РґРІРѕС€Р°СЂРѕРІР° Р°РєСЂРёР»РѕРІР° С„С–РіСѓСЂРєР° РґР»СЏ СЂРѕР±РѕС‡РѕРіРѕ СЃС‚РѕР»Сѓ Р°Р±Рѕ РїРѕР»РёС†С–.",
     emoji: "??",
     image: "",
     isNew: false
   },
   {
     id: 9,
-    title: "Фігурка Монкі Д. Луффі Gear 5 (One Piece)",
+    title: "Р¤С–РіСѓСЂРєР° РњРѕРЅРєС– Р”. Р›СѓС„С„С– Gear 5 (One Piece)",
     price: 1580,
     categories: ["figures", "anime"],
-    categoryLabel: "Фігурки",
-    fandom: "One Piece Ван Піс Луффі Gear 5 аніме фігурка",
-    description: "Динамічна фігурка капітана Солом’яного Капелюха у 5-му гірі.",
+    categoryLabel: "Р¤С–РіСѓСЂРєРё",
+    fandom: "One Piece Р’Р°РЅ РџС–СЃ Р›СѓС„С„С– Gear 5 Р°РЅС–РјРµ С„С–РіСѓСЂРєР°",
+    description: "Р”РёРЅР°РјС–С‡РЅР° С„С–РіСѓСЂРєР° РєР°РїС–С‚Р°РЅР° РЎРѕР»РѕРјвЂ™СЏРЅРѕРіРѕ РљР°РїРµР»СЋС…Р° Сѓ 5-РјСѓ РіС–СЂС–.",
     emoji: "?????",
     image: "",
     isNew: false
   },
   {
     id: 10,
-    title: "Брелок «Око Бога» (Genshin Impact)",
+    title: "Р‘СЂРµР»РѕРє В«РћРєРѕ Р‘РѕРіР°В» (Genshin Impact)",
     price: 190,
     categories: ["games", "accessories"],
-    categoryLabel: "Аксесуари та значки",
-    fandom: "Genshin Impact Геншин Імпакт Око Бога брелок ігри",
-    description: "Металевий брелок, що світиться в темряві. Піро, Кріо або Анемо на вибір.",
+    categoryLabel: "РђРєСЃРµСЃСѓР°СЂРё С‚Р° Р·РЅР°С‡РєРё",
+    fandom: "Genshin Impact Р“РµРЅС€РёРЅ Р†РјРїР°РєС‚ РћРєРѕ Р‘РѕРіР° Р±СЂРµР»РѕРє С–РіСЂРё",
+    description: "РњРµС‚Р°Р»РµРІРёР№ Р±СЂРµР»РѕРє, С‰Рѕ СЃРІС–С‚РёС‚СЊСЃСЏ РІ С‚РµРјСЂСЏРІС–. РџС–СЂРѕ, РљСЂС–Рѕ Р°Р±Рѕ РђРЅРµРјРѕ РЅР° РІРёР±С–СЂ.",
     emoji: "??",
     image: "",
     isNew: false
@@ -132,7 +132,7 @@ const products = [
 
 const CART_STORAGE_KEY = "geekmarket_cart_v1";
 
-// Стан застосунку
+// РЎС‚Р°РЅ Р·Р°СЃС‚РѕСЃСѓРЅРєСѓ
 const state = {
   activeCategory: "all",
   searchQuery: "",
@@ -140,7 +140,7 @@ const state = {
   lastOrderText: ""
 };
 
-// DOM-елементи
+// DOM-РµР»РµРјРµРЅС‚Рё
 const elements = {
   burgerBtn: document.getElementById("burger-btn"),
   mainNav: document.getElementById("main-nav"),
@@ -173,10 +173,10 @@ const elements = {
 };
 
 // =========================================================
-// Допоміжні функції
+// Р”РѕРїРѕРјС–Р¶РЅС– С„СѓРЅРєС†С–С—
 // =========================================================
 function formatPrice(amount) {
-  return `${amount.toLocaleString("uk-UA")} грн`;
+  return `${amount.toLocaleString("uk-UA")} РіСЂРЅ`;
 }
 
 function loadCart() {
@@ -194,7 +194,7 @@ function saveCart() {
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.cart));
   } catch (err) {
-    // Ігноруємо помилку, якщо localStorage заблокований
+    // Р†РіРЅРѕСЂСѓС”РјРѕ РїРѕРјРёР»РєСѓ, СЏРєС‰Рѕ localStorage Р·Р°Р±Р»РѕРєРѕРІР°РЅРёР№
   }
 }
 
@@ -215,7 +215,7 @@ async function copyToClipboard(text) {
       await navigator.clipboard.writeText(text);
       return true;
     } catch (err) {
-      // Переходимо до запасного способу
+      // РџРµСЂРµС…РѕРґРёРјРѕ РґРѕ Р·Р°РїР°СЃРЅРѕРіРѕ СЃРїРѕСЃРѕР±Сѓ
     }
   }
 
@@ -237,7 +237,7 @@ async function copyToClipboard(text) {
 }
 
 // =========================================================
-// Рендеринг карток товарів
+// Р РµРЅРґРµСЂРёРЅРі РєР°СЂС‚РѕРє С‚РѕРІР°СЂС–РІ
 // =========================================================
 function createProductMediaMarkup(product) {
   if (product.image && product.image.trim() !== "") {
@@ -280,7 +280,7 @@ function createProductCardHTML(product) {
         <div class="product-footer">
           <span class="product-price">${formatPrice(product.price)}</span>
           <button type="button" class="add-to-cart-btn" data-add-id="${product.id}">
-            В кошик
+            Р’ РєРѕС€РёРє
           </button>
         </div>
       </div>
@@ -317,7 +317,7 @@ function renderCatalog() {
 }
 
 // =========================================================
-// Логіка кошика
+// Р›РѕРіС–РєР° РєРѕС€РёРєР°
 // =========================================================
 function getCartTotals() {
   return state.cart.reduce(
@@ -377,11 +377,11 @@ function renderCart() {
           </div>
           <div class="cart-item-controls">
             <div class="qty-box">
-              <button type="button" class="qty-btn" data-action="decrease" data-id="${product.id}" aria-label="Зменшити кількість">?</button>
+              <button type="button" class="qty-btn" data-action="decrease" data-id="${product.id}" aria-label="Р—РјРµРЅС€РёС‚Рё РєС–Р»СЊРєС–СЃС‚СЊ">?</button>
               <span class="qty-value">${cartItem.qty}</span>
-              <button type="button" class="qty-btn" data-action="increase" data-id="${product.id}" aria-label="Збільшити кількість">+</button>
+              <button type="button" class="qty-btn" data-action="increase" data-id="${product.id}" aria-label="Р—Р±С–Р»СЊС€РёС‚Рё РєС–Р»СЊРєС–СЃС‚СЊ">+</button>
             </div>
-            <button type="button" class="remove-item-btn" data-action="remove" data-id="${product.id}">Видалити</button>
+            <button type="button" class="remove-item-btn" data-action="remove" data-id="${product.id}">Р’РёРґР°Р»РёС‚Рё</button>
           </div>
         </div>
       `;
@@ -403,8 +403,8 @@ function addToCart(productId, buttonEl) {
   updateCartBadge(true);
 
   if (buttonEl) {
-    const originalText = "В кошик";
-    buttonEl.textContent = "Додано ?";
+    const originalText = "Р’ РєРѕС€РёРє";
+    buttonEl.textContent = "Р”РѕРґР°РЅРѕ ?";
     buttonEl.classList.add("is-added");
     setTimeout(() => {
       buttonEl.textContent = originalText;
@@ -414,7 +414,7 @@ function addToCart(productId, buttonEl) {
 
   const product = products.find((p) => p.id === productId);
   if (product) {
-    showToast(`«${product.title}» додано в кошик!`);
+    showToast(`В«${product.title}В» РґРѕРґР°РЅРѕ РІ РєРѕС€РёРє!`);
   }
 }
 
@@ -438,7 +438,7 @@ function removeCartItem(productId) {
 }
 
 // =========================================================
-// Керування модальними вікнами та меню
+// РљРµСЂСѓРІР°РЅРЅСЏ РјРѕРґР°Р»СЊРЅРёРјРё РІС–РєРЅР°РјРё С‚Р° РјРµРЅСЋ
 // =========================================================
 function openCartDrawer() {
   elements.cartBackdrop.hidden = false;
@@ -462,15 +462,15 @@ function toggleMobileNav(forceClose = false) {
 }
 
 function toggleNovaPoshtaField() {
-  const isNP = elements.deliveryMethod.value.startsWith("Нова Пошта");
+  const isNP = elements.deliveryMethod.value.startsWith("РќРѕРІР° РџРѕС€С‚Р°");
   elements.npAddressGroup.hidden = !isNP;
 }
 
 // =========================================================
-// Обробники подій
+// РћР±СЂРѕР±РЅРёРєРё РїРѕРґС–Р№
 // =========================================================
 function bindEvents() {
-  // Мобільне меню
+  // РњРѕР±С–Р»СЊРЅРµ РјРµРЅСЋ
   elements.burgerBtn.addEventListener("click", () => toggleMobileNav());
 
   elements.mainNav.addEventListener("click", (event) => {
@@ -479,7 +479,7 @@ function bindEvents() {
     }
   });
 
-  // Відкриття / закриття кошика
+  // Р’С–РґРєСЂРёС‚С‚СЏ / Р·Р°РєСЂРёС‚С‚СЏ РєРѕС€РёРєР°
   elements.openCartBtn.addEventListener("click", openCartDrawer);
   elements.closeCartBtn.addEventListener("click", closeCartDrawer);
   elements.cartBackdrop.addEventListener("click", closeCartDrawer);
@@ -496,7 +496,7 @@ function bindEvents() {
     }
   });
 
-  // Додавання товарів із Новинок або Каталогу (делегування)
+  // Р”РѕРґР°РІР°РЅРЅСЏ С‚РѕРІР°СЂС–РІ С–Р· РќРѕРІРёРЅРѕРє Р°Р±Рѕ РљР°С‚Р°Р»РѕРіСѓ (РґРµР»РµРіСѓРІР°РЅРЅСЏ)
   document.addEventListener("click", (event) => {
     const addBtn = event.target.closest("[data-add-id]");
     if (!addBtn) return;
@@ -504,7 +504,7 @@ function bindEvents() {
     addToCart(productId, addBtn);
   });
 
-  // Керування товарами всередині кошика
+  // РљРµСЂСѓРІР°РЅРЅСЏ С‚РѕРІР°СЂР°РјРё РІСЃРµСЂРµРґРёРЅС– РєРѕС€РёРєР°
   elements.cartItems.addEventListener("click", (event) => {
     const actionBtn = event.target.closest("[data-action]");
     if (!actionBtn) return;
@@ -517,7 +517,7 @@ function bindEvents() {
     if (action === "remove") removeCartItem(productId);
   });
 
-  // Фільтри категорій
+  // Р¤С–Р»СЊС‚СЂРё РєР°С‚РµРіРѕСЂС–Р№
   elements.filterTabs.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
     if (!btn) return;
@@ -532,7 +532,7 @@ function bindEvents() {
     renderCatalog();
   });
 
-  // Живий пошук
+  // Р–РёРІРёР№ РїРѕС€СѓРє
   elements.searchInput.addEventListener("input", (event) => {
     state.searchQuery = event.target.value;
     elements.searchClear.hidden = state.searchQuery.length === 0;
@@ -560,10 +560,10 @@ function bindEvents() {
     renderCatalog();
   });
 
-  // Вибір способу доставки
+  // Р’РёР±С–СЂ СЃРїРѕСЃРѕР±Сѓ РґРѕСЃС‚Р°РІРєРё
   elements.deliveryMethod.addEventListener("change", toggleNovaPoshtaField);
 
-  // Оформлення замовлення
+  // РћС„РѕСЂРјР»РµРЅРЅСЏ Р·Р°РјРѕРІР»РµРЅРЅСЏ
   elements.checkoutForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -582,48 +582,48 @@ function bindEvents() {
     const lines = state.cart.map((item, idx) => {
       const product = products.find((p) => p.id === item.id);
       if (!product) return "";
-      return `${idx + 1}. ${product.title} ? ${item.qty} — ${formatPrice(product.price * item.qty)}`;
+      return `${idx + 1}. ${product.title} ? ${item.qty} вЂ” ${formatPrice(product.price * item.qty)}`;
     });
 
     const deliveryText =
-      delivery.startsWith("Нова Пошта") && npAddress
+      delivery.startsWith("РќРѕРІР° РџРѕС€С‚Р°") && npAddress
         ? `${delivery} (${npAddress})`
         : delivery;
 
     const orderText = [
-      "??? Замовлення з сайту GeekMarket",
+      "??? Р—Р°РјРѕРІР»РµРЅРЅСЏ Р· СЃР°Р№С‚Сѓ GeekMarket",
       "",
-      "Товари:",
+      "РўРѕРІР°СЂРё:",
       ...lines.filter(Boolean),
       "",
-      `?? Разом: ${formatPrice(total)}`,
-      `?? Отримання: ${deliveryText}`,
-      `?? Контакт: ${contact}`
+      `?? Р Р°Р·РѕРј: ${formatPrice(total)}`,
+      `?? РћС‚СЂРёРјР°РЅРЅСЏ: ${deliveryText}`,
+      `?? РљРѕРЅС‚Р°РєС‚: ${contact}`
     ].join("\n");
 
     state.lastOrderText = orderText;
     await copyToClipboard(orderText);
 
-    // Очищуємо кошик та показуємо блок підтвердження
+    // РћС‡РёС‰СѓС”РјРѕ РєРѕС€РёРє С‚Р° РїРѕРєР°Р·СѓС”РјРѕ Р±Р»РѕРє РїС–РґС‚РІРµСЂРґР¶РµРЅРЅСЏ
     state.cart = [];
     saveCart();
     elements.orderPreview.textContent = orderText;
     elements.orderSuccess.hidden = false;
     renderCart();
 
-    showToast("Замовлення скопійовано!");
+    showToast("Р—Р°РјРѕРІР»РµРЅРЅСЏ СЃРєРѕРїС–Р№РѕРІР°РЅРѕ!");
   });
 
-  // Повторне копіювання
+  // РџРѕРІС‚РѕСЂРЅРµ РєРѕРїС–СЋРІР°РЅРЅСЏ
   elements.copyAgainBtn.addEventListener("click", async () => {
     if (!state.lastOrderText) return;
     await copyToClipboard(state.lastOrderText);
-    showToast("Замовлення скопійовано!");
+    showToast("Р—Р°РјРѕРІР»РµРЅРЅСЏ СЃРєРѕРїС–Р№РѕРІР°РЅРѕ!");
   });
 }
 
 // =========================================================
-// Ініціалізація
+// Р†РЅС–С†С–Р°Р»С–Р·Р°С†С–СЏ
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
   renderNewProducts();
