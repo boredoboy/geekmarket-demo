@@ -3,23 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="GeekMarket — твій всесвіт гік-мерчу та аніме в Україні. Фігурки, дакімакури, манга, значки та атрибутика. Магазини у Житомирі, Кропивницькому, Білій Церкві, Миколаєві та Хмельницькому.">
+  <meta name="description" content="GeekMarket — твій всесвіт гік-мерчу та аніме в Україні. Фігурки, дакімакури, картки, значки та атрибутика. Магазини у Житомирі, Кропивницькому, Білій Церкві, Миколаєві та Хмельницькому.">
   <title>GeekMarket — Твій всесвіт гік-мерчу та аніме</title>
 
-  <!-- Іконка сайту з локальної папки -->
   <link rel="icon" type="image/jpeg" href="icon.jpg">
   <link rel="apple-touch-icon" href="icon.jpg">
 
-  <!-- Google Fonts: Montserrat & Rubik -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 
-  <!-- Стилі -->
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fandom.css">
 </head>
 <body>
-  <!-- Декоративний кіберпанк-фон -->
   <div class="bg-ambient" aria-hidden="true">
     <div class="glow-orb glow-purple"></div>
     <div class="glow-orb glow-pink"></div>
@@ -27,13 +24,10 @@
     <div class="cyber-grid"></div>
   </div>
 
-  <!-- Фіксована шапка -->
   <header class="header" id="header">
     <div class="container header-inner">
       <a href="#hero" class="logo" aria-label="GeekMarket — На головну">
-        <span class="logo-img-wrap">
-          <img src="icon.jpg" alt="Логотип GeekMarket" class="logo-img">
-        </span>
+        <span class="logo-img-wrap"><img src="icon.jpg" alt="Логотип GeekMarket" class="logo-img"></span>
         <span class="logo-text">GEEK<span class="logo-accent">MARKET</span></span>
       </a>
 
@@ -57,16 +51,13 @@
         </button>
 
         <button type="button" class="burger-btn" id="burger-btn" aria-label="Відкрити меню" aria-expanded="false" aria-controls="main-nav">
-          <span></span>
-          <span></span>
-          <span></span>
+          <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Головний екран (Hero Section) -->
     <section class="hero" id="hero">
       <div class="container hero-grid">
         <div class="hero-content">
@@ -75,48 +66,30 @@
             <span>Офлайн у 5 містах України + Нова Пошта</span>
           </div>
 
-          <h1 class="hero-title">
-            Твій всесвіт <span class="text-gradient">гік-мерчу</span> та аніме
-          </h1>
+          <h1 class="hero-title">Твій всесвіт <span class="text-gradient">гік-мерчу</span> та аніме</h1>
 
           <p class="hero-subtitle">
-            Колекційні фігурки, м’які дакімакури, значки, манґа та топова атрибутика за твоїми улюбленими аніме, іграми та кіновсесвітами. Обирай вайб, який підходить саме тобі!
+            Колекційні фігурки, картки, м’які дакімакури, значки та топова атрибутика за твоїми улюбленими аніме, іграми та кіновсесвітами. Обирай вайб, який підходить саме тобі!
           </p>
 
           <div class="hero-cta">
             <a href="#catalog" class="btn btn-primary">
               <span>Обрати мерч</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
 
             <a href="https://www.instagram.com/geek.market.ua/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
               <span>Instagram @geek.market.ua</span>
             </a>
           </div>
 
           <div class="hero-stats">
-            <div class="stat-item">
-              <span class="stat-value">5 міст</span>
-              <span class="stat-label">Офлайн-точки</span>
-            </div>
+            <div class="stat-item"><span class="stat-value">5 міст</span><span class="stat-label">Офлайн-точки</span></div>
             <div class="stat-divider"></div>
-            <div class="stat-item">
-              <span class="stat-value">11:00 – 19:00</span>
-              <span class="stat-label">Працюємо щодня</span>
-            </div>
+            <div class="stat-item"><span class="stat-value">Нові поставки</span><span class="stat-label">Кожен тиждень</span></div>
             <div class="stat-divider"></div>
-            <div class="stat-item">
-              <span class="stat-value">100%</span>
-              <span class="stat-label">Гік-вайб і топ якість</span>
-            </div>
+            <div class="stat-item"><span class="stat-value">від 10 грн</span><span class="stat-label">Наліпки, значки, картки</span></div>
           </div>
         </div>
 
@@ -130,18 +103,17 @@
               <img src="icon.jpg" alt="GeekMarket фірмовий логотип" class="showcase-logo-img">
             </div>
             <div class="showcase-tags">
-              <span class="fandom-chip">#Аніме</span>
-              <span class="fandom-chip">#Genshin</span>
-              <span class="fandom-chip">#Наруто</span>
-              <span class="fandom-chip">#Cyberpunk</span>
-              <span class="fandom-chip">#Фігурки</span>
+              <a class="fandom-chip" href="?fandom=genshin#catalog">#Genshin</a>
+              <a class="fandom-chip" href="?fandom=chiikawa#catalog">#Чіікава</a>
+              <a class="fandom-chip" href="?fandom=jjk#catalog">#МагічнаБитва</a>
+              <a class="fandom-chip" href="?fandom=miku#catalog">#Міку</a>
+              <a class="fandom-chip" href="?fandom=pushin#catalog">#Пушин</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Блок Новинки -->
     <section class="section" id="new">
       <div class="container">
         <div class="section-header">
@@ -151,14 +123,10 @@
           </div>
           <p class="section-desc">Найсвіжіші надходження тижня, які розлітаються першими.</p>
         </div>
-
-        <div class="products-grid new-grid" id="new-products-grid">
-          <!-- Картки новинок рендеряться через script.js -->
-        </div>
+        <div class="products-grid new-grid" id="new-products-grid"></div>
       </div>
     </section>
 
-    <!-- Інтерактивний каталог -->
     <section class="section" id="catalog">
       <div class="container">
         <div class="section-header">
@@ -166,51 +134,36 @@
             <span class="section-kicker">Мерч та атрибутика</span>
             <h2 class="section-title">Каталог <span class="text-gradient">товарів</span></h2>
           </div>
-          <p class="section-desc">Шукай за улюбленим фандомом або обирай категорію нижче.</p>
+          <p class="section-desc">Обери улюблений фандом, категорію або скористайся пошуком.</p>
         </div>
 
-        <!-- Панель пошуку та фільтрів -->
         <div class="catalog-controls glass-card">
           <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              class="search-input"
-              placeholder="Пошук за назвою або фандомом (Genshin, Наруто, Клинок, Cyberpunk...)"
-              autocomplete="off"
-            >
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="search-input" class="search-input" placeholder="Пошук за назвою або фандомом (Genshin, Чіікава, Клинок, Міку...)" autocomplete="off">
             <button type="button" class="search-clear" id="search-clear" aria-label="Очистити пошук" hidden>&times;</button>
           </div>
 
-          <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="Фільтр категорій">
-            <button type="button" class="filter-btn active" data-category="all" role="tab" aria-selected="true">Усі</button>
-            <button type="button" class="filter-btn" data-category="figures" role="tab" aria-selected="false">Фігурки</button>
-            <button type="button" class="filter-btn" data-category="anime" role="tab" aria-selected="false">Аніме</button>
-            <button type="button" class="filter-btn" data-category="games" role="tab" aria-selected="false">Ігри</button>
-            <button type="button" class="filter-btn" data-category="accessories" role="tab" aria-selected="false">Аксесуари та значки</button>
-          </div>
+          <div class="control-label">Фандом</div>
+          <div class="fandom-tabs" id="fandom-tabs" aria-label="Фільтр за фандомом"></div>
+
+          <div class="control-label">Категорія</div>
+          <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="Фільтр категорій"></div>
+
+          <div class="catalog-count" id="catalog-count" aria-live="polite"></div>
         </div>
 
-        <!-- Сітка каталогу -->
-        <div class="products-grid" id="catalog-grid">
-          <!-- Картки товарів рендеряться через script.js -->
-        </div>
+        <div class="products-grid" id="catalog-grid"></div>
 
-        <!-- Повідомлення, якщо нічого не знайдено -->
         <div class="empty-catalog glass-card" id="empty-catalog" hidden>
-          <div class="empty-emoji" aria-hidden="true">??</div>
+          <div class="empty-emoji" aria-hidden="true">🔍</div>
           <h3>Упс, такий лут не знайдено</h3>
-          <p>Спробуй змінити запит або скинути фільтр, щоб побачити весь асортимент.</p>
+          <p>Спробуй змінити запит або скинути фільтри, щоб побачити весь асортимент.</p>
           <button type="button" class="btn btn-primary" id="reset-filters-btn">Показати всі товари</button>
         </div>
       </div>
     </section>
 
-    <!-- Блок Наші офлайн-магазини -->
     <section class="section" id="stores">
       <div class="container">
         <div class="section-header">
@@ -220,111 +173,16 @@
           </div>
           <p class="section-desc">Приходь подивитись фігурки наживо, вибрати значки та відчути гік-атмосферу.</p>
         </div>
-
-        <div class="stores-grid">
-          <article class="store-card glass-card">
-            <div class="store-badge">Головна точка</div>
-            <h3 class="store-city">Житомир</h3>
-            <p class="store-address">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>вул. Київська, 40а</span>
-            </p>
-            <p class="store-hours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Щодня з 11:00 до 19:00</span>
-            </p>
-          </article>
-
-          <article class="store-card glass-card">
-            <h3 class="store-city">Кропивницький</h3>
-            <p class="store-address">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>центр міста</span>
-            </p>
-            <p class="store-hours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Щодня з 11:00 до 19:00</span>
-            </p>
-          </article>
-
-          <article class="store-card glass-card">
-            <h3 class="store-city">Біла Церква</h3>
-            <p class="store-address">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>офлайн-магазин</span>
-            </p>
-            <p class="store-hours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Щодня з 11:00 до 19:00</span>
-            </p>
-          </article>
-
-          <article class="store-card glass-card">
-            <h3 class="store-city">Миколаїв</h3>
-            <p class="store-address">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>офлайн-магазин</span>
-            </p>
-            <p class="store-hours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Щодня з 11:00 до 19:00</span>
-            </p>
-          </article>
-
-          <article class="store-card glass-card">
-            <h3 class="store-city">Хмельницький</h3>
-            <p class="store-address">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>офлайн-магазин</span>
-            </p>
-            <p class="store-hours">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Щодня з 11:00 до 19:00</span>
-            </p>
-          </article>
-        </div>
+        <div class="stores-grid" id="stores-grid"></div>
       </div>
     </section>
   </main>
 
-  <!-- Підвал -->
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
         <a href="#hero" class="logo">
-          <span class="logo-img-wrap">
-            <img src="icon.jpg" alt="Логотип GeekMarket" class="logo-img">
-          </span>
+          <span class="logo-img-wrap"><img src="icon.jpg" alt="Логотип GeekMarket" class="logo-img"></span>
           <span class="logo-text">GEEK<span class="logo-accent">MARKET</span></span>
         </a>
         <p class="footer-tagline">Твій простір улюблених аніме та гік-культури в Україні.</p>
@@ -332,29 +190,21 @@
 
       <div class="footer-socials">
         <a href="https://www.instagram.com/geek.market.ua/" target="_blank" rel="noopener noreferrer" class="social-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
           <span>Instagram @geek.market.ua</span>
         </a>
-
         <a href="https://www.tiktok.com/@geek.market" target="_blank" rel="noopener noreferrer" class="social-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
           <span>TikTok @geek.market</span>
         </a>
       </div>
     </div>
 
     <div class="container footer-bottom">
-      <p>&copy; 2026 GeekMarket. Усі права захищено. Зроблено з любов’ю до гік-культури.</p>
+      <p>&copy; 2026 GeekMarket. Демо-версія сайту. Ціни та наявність уточнюйте в магазині.</p>
     </div>
   </footer>
 
-  <!-- Виїзна панель кошика -->
   <div class="cart-backdrop" id="cart-backdrop" hidden></div>
 
   <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-hidden="true">
@@ -364,19 +214,16 @@
     </div>
 
     <div class="cart-drawer-body">
-      <!-- Порожній кошик -->
       <div class="cart-empty" id="cart-empty">
-        <div class="cart-empty-icon" aria-hidden="true">??</div>
+        <div class="cart-empty-icon" aria-hidden="true">🛒</div>
         <h3>Кошик поки порожній</h3>
-        <p>Додай фігурку, значок або манґу з каталогу, щоб оформити замовлення.</p>
+        <p>Додай фігурку, значок або картки з каталогу, щоб оформити замовлення.</p>
         <button type="button" class="btn btn-primary" id="cart-go-catalog">До каталогу</button>
       </div>
 
-      <!-- Список товарів у кошику -->
       <div class="cart-items" id="cart-items"></div>
 
-      <!-- Форма оформлення -->
-      <form class="checkout-form" id="checkout-form" hidden>
+      <form class="checkout-form" id="checkout-form" hidden novalidate>
         <div class="cart-summary">
           <span>До сплати:</span>
           <strong class="cart-total-price" id="cart-total-price">0 грн</strong>
@@ -384,49 +231,46 @@
 
         <div class="form-group">
           <label for="delivery-method">Спосіб отримання</label>
-          <select id="delivery-method" class="form-control">
-            <option value="Нова Пошта (доставка по Україні)">Нова Пошта (доставка по Україні)</option>
-            <option value="Самовивіз — Житомир (вул. Київська, 40а)">Самовивіз — Житомир (вул. Київська, 40а)</option>
-            <option value="Самовивіз — Кропивницький (центр міста)">Самовивіз — Кропивницький (центр міста)</option>
-            <option value="Самовивіз — Біла Церква (офлайн-магазин)">Самовивіз — Біла Церква (офлайн-магазин)</option>
-            <option value="Самовивіз — Миколаїв (офлайн-магазин)">Самовивіз — Миколаїв (офлайн-магазин)</option>
-            <option value="Самовивіз — Хмельницький (офлайн-магазин)">Самовивіз — Хмельницький (офлайн-магазин)</option>
-          </select>
+          <select id="delivery-method" class="form-control"></select>
         </div>
 
         <div class="form-group" id="np-address-group">
           <label for="np-address">Місто та відділення / поштомат Нової Пошти</label>
-          <input type="text" id="np-address" class="form-control" placeholder="Наприклад: Київ, НП №25">
+          <input type="text" id="np-address" class="form-control" placeholder="Наприклад: Київ, НП №25" maxlength="120">
         </div>
 
         <div class="form-group">
           <label for="customer-contact">Твій Telegram або номер телефону <span class="required">*</span></label>
-          <input type="text" id="customer-contact" class="form-control" placeholder="@username або +380..." required>
+          <input type="text" id="customer-contact" class="form-control" placeholder="@username або +380..." maxlength="80" required>
           <span class="form-error" id="contact-error" hidden>Вкажи свій Telegram або номер телефону, щоб ми зв’язались з тобою.</span>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full">Оформити замовлення</button>
+        <!-- Антиспам-пастка: людина це поле не бачить -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Не заповнюй це поле</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="submit-order-btn">Оформити замовлення</button>
+        <p class="form-hint">Наявність та остаточну ціну підтвердимо в чаті.</p>
       </form>
 
-      <!-- Результат після копіювання замовлення -->
       <div class="order-success" id="order-success" hidden>
-        <div class="order-success-badge">Замовлення скопійовано!</div>
-        <p class="order-success-text">
-          Ми скопіювали деталі твого замовлення в буфер обміну. Натисни кнопку нижче та просто встав текст у повідомлення (Direct) в Instagram!
-        </p>
+        <div class="order-success-badge" id="order-success-badge">Замовлення відправлено!</div>
+        <p class="order-success-text" id="order-success-text"></p>
         <pre class="order-preview" id="order-preview"></pre>
-        <a href="https://www.instagram.com/geek.market.ua/" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-full">
+        <a href="https://www.instagram.com/geek.market.ua/" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-full" id="order-instagram-btn" hidden>
           Надіслати в Instagram @geek.market.ua
         </a>
-        <button type="button" class="btn btn-outline btn-full" id="copy-again-btn">Скопіювати текст ще раз</button>
+        <button type="button" class="btn btn-outline btn-full" id="copy-again-btn" hidden>Скопіювати текст ще раз</button>
       </div>
     </div>
   </aside>
 
-  <!-- Toast-повідомлення -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <!-- Скрипт -->
+  <script src="prices.js"></script>
+  <script src="products.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
