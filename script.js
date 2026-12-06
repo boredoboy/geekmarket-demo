@@ -20,8 +20,17 @@ const CONFIG = {
 const CART_STORAGE_KEY = "geekmarket_cart_v2";
 const SEED_MARKER_ID = "__seeded__";
 
+// Чіткі SVG-іконки (ніколи не ламаються через кодування)
 const ICON_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+const ICON_LOCK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+const ICON_CHECK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+const ICON_EDIT = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+const ICON_TRASH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+const ICON_GLOBE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
+
+const EMOJI_GIFT = "\u{1F381}";
+const EMOJI_GEAR = "\u2699\uFE0F";
 
 // Ініціалізація клієнта Supabase
 const supabaseClient =
@@ -154,7 +163,7 @@ function mapDbRowToProduct(row) {
     price: Number(row.price) || 0,
     category: row.category,
     categoryLabel,
-    emoji: row.emoji || (fandomObj ? fandomObj.emoji : "������"),
+    emoji: row.emoji || (fandomObj ? fandomObj.emoji : EMOJI_GIFT),
     image: row.image_url || "",
     isNew: Boolean(row.is_new),
     searchText: `${row.title} ${row.fandom_name} ${fandomKeywords} ${row.description || ""} ${categoryLabel}`.toLowerCase(),
@@ -331,8 +340,8 @@ function createProductCardHTML(product) {
   const newBadge = product.isNew ? `<span class="badge-new">New</span>` : "";
   const adminActions = state.isAdmin
     ? `<div class="product-admin-actions">
-         <button type="button" class="card-admin-btn edit" data-edit-id="${esc(product.id)}" title="Редагувати товар" aria-label="Редагувати">✏️</button>
-         <button type="button" class="card-admin-btn delete" data-delete-id="${esc(product.id)}" title="Видалити товар" aria-label="Видалити">������️</button>
+         <button type="button" class="card-admin-btn edit" data-edit-id="${esc(product.id)}" title="Редагувати товар" aria-label="Редагувати">${ICON_EDIT}</button>
+         <button type="button" class="card-admin-btn delete" data-delete-id="${esc(product.id)}" title="Видалити товар" aria-label="Видалити">${ICON_TRASH}</button>
        </div>`
     : "";
 
@@ -401,15 +410,16 @@ function renderFandomTabs() {
   });
 
   const chips = [
-    { id: "all", emoji: "������", name: "Усі фандоми", count: products.length },
+    { id: "all", iconHtml: ICON_GLOBE, name: "Усі фандоми", count: products.length },
     ...FANDOMS.map((f) => ({ id: f.id, emoji: f.emoji, name: f.name, count: counts[f.id] || 0 }))
   ];
 
   elements.fandomTabs.innerHTML = chips
     .map((c) => {
       const active = c.id === state.fandom;
+      const iconPart = c.iconHtml ? c.iconHtml : esc(c.emoji);
       return `<button type="button" class="fandom-chip-btn${active ? " active" : ""}" data-fandom="${esc(c.id)}" aria-pressed="${active}">
-        <span aria-hidden="true">${esc(c.emoji)}</span>
+        <span aria-hidden="true" style="display:inline-flex;align-items:center">${iconPart}</span>
         <span>${esc(c.name)}</span>
         <span class="fandom-count">${c.count}</span>
       </button>`;
@@ -534,7 +544,7 @@ function addToCart(productId, buttonEl) {
   updateCartBadge(true);
 
   if (buttonEl) {
-    buttonEl.textContent = "Додано ✓";
+    buttonEl.textContent = "Додано \u2713";
     buttonEl.classList.add("is-added");
     setTimeout(() => {
       buttonEl.textContent = "В кошик";
@@ -577,8 +587,8 @@ function updateAdminUI(isAdmin) {
   elements.adminBar.hidden = !state.isAdmin;
   elements.openAdminBtn.classList.toggle("is-logged-in", state.isAdmin);
   elements.openAdminBtn.innerHTML = state.isAdmin
-    ? `<span aria-hidden="true">✅</span><span class="header-admin-text">Власник<span class="header-admin-brand"> GeekMarket</span></span>`
-    : `<span aria-hidden="true">������</span><span class="header-admin-text">Тільки для власників<span class="header-admin-brand"> GeekMarket</span></span>`;
+    ? `${ICON_CHECK}<span class="header-admin-text">Власник<span class="header-admin-brand"> GeekMarket</span></span>`
+    : `${ICON_LOCK}<span class="header-admin-text">Тільки для власників<span class="header-admin-brand"> GeekMarket</span></span>`;
   renderAll();
 }
 
@@ -616,7 +626,7 @@ function openAdminModal(mode = "login", product = null) {
     elements.adminProdFandom.value = product.fandomId;
     elements.adminProdCategory.value = product.category;
     elements.adminProdPrice.value = product.price;
-    elements.adminProdEmoji.value = product.emoji || "������";
+    elements.adminProdEmoji.value = product.emoji || EMOJI_GIFT;
     elements.adminProdDesc.value = product.description || "";
     elements.adminProdNew.checked = Boolean(product.isNew);
     elements.adminProdExistingImg.value = product.image || "";
@@ -635,7 +645,7 @@ function openAdminModal(mode = "login", product = null) {
     elements.adminProdFandom.value = state.fandom !== "all" ? state.fandom : "genshin";
     elements.adminProdCategory.value = state.category !== "all" ? state.category : "figures";
     elements.adminProdPrice.value = "";
-    elements.adminProdEmoji.value = "������";
+    elements.adminProdEmoji.value = EMOJI_GIFT;
     elements.adminProdDesc.value = "";
     elements.adminProdNew.checked = true;
     elements.adminProdExistingImg.value = "";
@@ -674,7 +684,7 @@ async function seedTemplatesToDb(excludeId = null) {
     fandom_id: "_sys",
     fandom_name: "_sys",
     category: "_sys",
-    emoji: "⚙️",
+    emoji: EMOJI_GEAR,
     image_url: "",
     is_new: false
   });
@@ -799,7 +809,7 @@ async function handleAdminProductSubmit(event) {
       fandom_id: fandomId,
       fandom_name: fandomObj ? fandomObj.name : fandomId,
       category,
-      emoji: elements.adminProdEmoji.value.trim() || (fandomObj ? fandomObj.emoji : "������"),
+      emoji: elements.adminProdEmoji.value.trim() || (fandomObj ? fandomObj.emoji : EMOJI_GIFT),
       image_url: imageUrl,
       is_new: elements.adminProdNew.checked
     };
@@ -882,14 +892,14 @@ function buildOrderText({ contact, deliveryText }) {
     ({ item, product }, idx) => `${idx + 1}. ${product.title} × ${item.qty} — ${formatPrice(product.price * item.qty)}`
   );
   return [
-    "������ Замовлення з сайту GeekMarket",
+    "\u{1F6D2} Замовлення з сайту GeekMarket",
     "",
     "Товари:",
     ...lines,
     "",
-    `������ Разом: ${formatPrice(total)}`,
-    `������ Отримання: ${deliveryText}`,
-    `������ Контакт: ${contact}`
+    `\u{1F4B0} Разом: ${formatPrice(total)}`,
+    `\u{1F69A} Отримання: ${deliveryText}`,
+    `\u{1F4DE} Контакт: ${contact}`
   ].join("\n");
 }
 
