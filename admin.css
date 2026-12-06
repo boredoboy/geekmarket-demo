@@ -2,24 +2,71 @@
    GEEKMARKET — Стилі адмін-панелі та кнопок керування
    ========================================================= */
 
-.admin-trigger-btn {
+.header-admin-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: rgba(139, 92, 246, 0.14);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.12);
+  border: 1px solid rgba(236, 72, 153, 0.4);
   color: var(--text-secondary);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  max-width: 112px;
   transition: all var(--transition);
 }
 
-.admin-trigger-btn:hover {
+.header-admin-btn:hover {
   color: var(--text-primary);
-  border-color: var(--neon-purple);
-  background: rgba(139, 92, 246, 0.24);
+  border-color: var(--neon-pink);
+  background: rgba(236, 72, 153, 0.24);
+  transform: translateY(-1px);
+}
+
+.header-admin-btn.is-logged-in {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #34d399;
+}
+
+.header-admin-brand {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .logo-text {
+    font-size: 0.98rem;
+  }
+
+  .logo-img-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cart-btn-label {
+    display: none;
+  }
+
+  .cart-btn {
+    padding: 8px 10px;
+  }
+}
+
+@media (min-width: 560px) {
+  .header-admin-btn {
+    max-width: none;
+    padding: 8px 13px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .header-admin-brand {
+    display: inline;
+  }
 }
 
 /* Плаваюча панель, коли адмін увійшов */

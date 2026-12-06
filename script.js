@@ -575,9 +575,10 @@ function populateAdminSelects() {
 function updateAdminUI(isAdmin) {
   state.isAdmin = Boolean(isAdmin);
   elements.adminBar.hidden = !state.isAdmin;
+  elements.openAdminBtn.classList.toggle("is-logged-in", state.isAdmin);
   elements.openAdminBtn.innerHTML = state.isAdmin
-    ? `<span aria-hidden="true">✅</span><span>Адмін (у системі)</span>`
-    : `<span aria-hidden="true">⚙️</span><span>Адмін-вхід</span>`;
+    ? `<span aria-hidden="true">✅</span><span class="header-admin-text">Власник<span class="header-admin-brand"> GeekMarket</span></span>`
+    : `<span aria-hidden="true">������</span><span class="header-admin-text">Тільки для власників<span class="header-admin-brand"> GeekMarket</span></span>`;
   renderAll();
 }
 
@@ -598,7 +599,7 @@ function openAdminModal(mode = "login", product = null) {
   document.body.classList.add("no-scroll");
 
   if (mode === "login" || !state.isAdmin) {
-    elements.adminModalTitle.textContent = "Вхід для адміністратора";
+    elements.adminModalTitle.textContent = "Тільки для власників GeekMarket";
     elements.adminLoginForm.hidden = false;
     elements.adminProductForm.hidden = true;
     return;
@@ -717,7 +718,6 @@ async function deleteProductById(productId) {
     const { error } = await supabaseClient.from("products").delete().eq("id", productId);
     if (error) throw error;
 
-    // Якщо фото лежало в нашому Supabase Storage — прибираємо файл
     const bucketMarker = `/${CONFIG.STORAGE_BUCKET}/`;
     if (product.image && product.image.includes(bucketMarker)) {
       const filePath = product.image.split(bucketMarker)[1];
@@ -749,7 +749,7 @@ async function handleAdminLogin(event) {
     if (error) throw error;
 
     elements.adminPassword.value = "";
-    showToast("Вітаємо, адмін!");
+    showToast("Вітаємо, власнику!");
     openAdminModal("add");
   } catch (err) {
     elements.adminLoginError.textContent = "Невірний email або пароль.";

@@ -41,6 +41,11 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="header-admin-btn" id="open-admin-btn" title="Тільки для власників GeekMarket" aria-label="Тільки для власників GeekMarket">
+          <span aria-hidden="true">������</span>
+          <span class="header-admin-text">Тільки для власників<span class="header-admin-brand"> GeekMarket</span></span>
+        </button>
+
         <button type="button" class="cart-btn" id="open-cart-btn" aria-label="Відкрити кошик">
           <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9" cy="21" r="1"></circle>
@@ -198,10 +203,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
           <span>TikTok @geek.market</span>
         </a>
-        <button type="button" class="admin-trigger-btn" id="open-admin-btn">
-          <span aria-hidden="true">⚙️</span>
-          <span>Адмін-вхід</span>
-        </button>
       </div>
     </div>
 
@@ -221,13 +222,13 @@
   <div class="admin-modal-backdrop" id="admin-modal-backdrop" hidden>
     <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
       <div class="admin-modal-header">
-        <h2 id="admin-modal-title">Вхід для адміністратора</h2>
+        <h2 id="admin-modal-title">Тільки для власників GeekMarket</h2>
         <button type="button" class="close-cart-btn" id="close-admin-modal" aria-label="Закрити">&times;</button>
       </div>
 
       <!-- Форма входу -->
       <form class="admin-form" id="admin-login-form">
-        <p class="admin-note">Увійди під обліковим записом адміністратора, щоб додавати товари, змінювати ціни, фото та видаляти позиції.</p>
+        <p class="admin-note">Цей розділ доступний тільки для власників та адміністраторів GeekMarket. Увійди, щоб додавати товари, змінювати ціни та фото.</p>
         <div class="form-group">
           <label for="admin-email">Email</label>
           <input type="email" id="admin-email" class="form-control" placeholder="admin@geekmarket.ua" required>
