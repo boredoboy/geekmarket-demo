@@ -25,6 +25,10 @@
     <div class="cyber-grid"></div>
   </div>
 
+  <!-- Святковий сніг та гірлянда -->
+  <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+  <div class="garland-strip" id="garland-strip" aria-hidden="true"></div>
+
   <header class="header" id="header">
     <div class="container header-inner">
       <a href="#hero" class="logo" aria-label="GeekMarket — На головну">
@@ -72,13 +76,13 @@
         <div class="hero-content">
           <div class="hero-badge">
             <span class="pulse-dot"></span>
-            <span>Офлайн у 5 містах України + Нова Пошта</span>
+            <span>&#x2744;&#xFE0F; Зимовий дроп • 5 міст України + Нова Пошта</span>
           </div>
 
           <h1 class="hero-title">Твій всесвіт <span class="text-gradient">гік-мерчу</span> та аніме</h1>
 
           <p class="hero-subtitle">
-            Колекційні фігурки, картки, м’які дакімакури, значки та топова атрибутика за твоїми улюбленими аніме, іграми та кіновсесвітами. Обирай вайб, який підходить саме тобі!
+            Колекційні фігурки, подарункові бокси, картки, м’які дакімакури та значки за твоїми улюбленими аніме та іграми. Ідеальні подарунки до свят для себе та друзів!
           </p>
 
           <div class="hero-cta">
@@ -96,7 +100,7 @@
           <div class="hero-stats">
             <div class="stat-item"><span class="stat-value">5 міст</span><span class="stat-label">Офлайн-точки</span></div>
             <div class="stat-divider"></div>
-            <div class="stat-item"><span class="stat-value">Нові поставки</span><span class="stat-label">Кожен тиждень</span></div>
+            <div class="stat-item"><span class="stat-value">Нові поставки</span><span class="stat-label">Щотижня до свят</span></div>
             <div class="stat-divider"></div>
             <div class="stat-item"><span class="stat-value">від 10 грн</span><span class="stat-label">Наліпки, значки, картки</span></div>
           </div>
@@ -105,8 +109,8 @@
         <div class="hero-visual">
           <div class="cyber-showcase glass-card">
             <div class="showcase-header">
-              <span class="showcase-tag">SYSTEM // GEEKMARKET_UA</span>
-              <span class="showcase-status">ONLINE</span>
+              <span class="showcase-tag">WINTER // GEEKMARKET_UA</span>
+              <span class="showcase-status">HOLIDAY DROP</span>
             </div>
             <div class="showcase-logo-frame">
               <img src="icon.jpg" alt="GeekMarket фірмовий логотип" class="showcase-logo-img">
@@ -127,7 +131,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Свіжий дроп</span>
+            <span class="section-kicker">&#x2744;&#xFE0F; Святковий дроп</span>
             <h2 class="section-title">Гарячі <span class="text-gradient">новинки</span></h2>
           </div>
           <p class="section-desc">Найсвіжіші надходження тижня, які розлітаються першими.</p>
@@ -140,7 +144,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Мерч та атрибутика</span>
+            <span class="section-kicker">Мерч та подарунки</span>
             <h2 class="section-title">Каталог <span class="text-gradient">товарів</span></h2>
           </div>
           <p class="section-desc">Обери улюблений фандом, категорію або скористайся пошуком.</p>
@@ -180,7 +184,7 @@
             <span class="section-kicker">Заходь у гості</span>
             <h2 class="section-title">Наші <span class="text-gradient">офлайн-магазини</span></h2>
           </div>
-          <p class="section-desc">Приходь подивитись фігурки наживо, вибрати значки та відчути гік-атмосферу.</p>
+          <p class="section-desc">Приходь подивитись фігурки наживо, вибрати подарунки та відчути святковий гік-вайб.</p>
         </div>
         <div class="stores-grid" id="stores-grid"></div>
       </div>
@@ -247,7 +251,6 @@
       <!-- Форма додавання / редагування товару -->
       <form class="admin-form" id="admin-product-form" hidden>
         <input type="hidden" id="admin-prod-id">
-        <input type="hidden" id="admin-prod-existing-img">
 
         <div class="form-group">
           <label for="admin-prod-title">Назва товару <span class="required">*</span></label>
@@ -282,14 +285,11 @@
         </div>
 
         <div class="form-group">
-          <label for="admin-prod-file">Зображення товару</label>
+          <label for="admin-prod-file">Зображення товару (можна кілька фото)</label>
           <div class="upload-box">
-            <input type="file" id="admin-prod-file" accept="image/*">
-            <div class="upload-preview-wrap" id="upload-preview-wrap" hidden>
-              <img src="" alt="Прев'ю товару" class="upload-preview-img" id="upload-preview-img">
-              <button type="button" class="btn btn-outline btn-sm" id="remove-prod-photo-btn">Прибрати фото</button>
-            </div>
-            <span class="admin-note">Можна завантажити фото з телефону або ПК (до 5 МБ).</span>
+            <input type="file" id="admin-prod-file" accept="image/*" multiple>
+            <div class="upload-preview-grid" id="upload-preview-grid" hidden></div>
+            <span class="admin-note">Можна обрати одразу кілька фото з телефону або ПК (до 8 фото, кожне до 5 МБ).</span>
           </div>
         </div>
 

@@ -1,15 +1,168 @@
 /* =========================================================
-   GEEKMARKET — Стилі адмін-панелі та кнопок керування
+   GEEKMARKET — Новорічна тема, круглий логотип, галерея фото, адмінка
    ========================================================= */
 
+:root {
+  --neon-purple: #8b5cf6;
+  --neon-pink: #f43f5e;
+  --neon-cyan: #38bdf8;
+  --neon-gold: #fbbf24;
+  --gradient-main: linear-gradient(135deg, #38bdf8, #a855f7, #f43f5e, #fbbf24);
+  --gradient-btn: linear-gradient(135deg, #e11d48 0%, #8b5cf6 100%);
+}
+
+/* Прибираємо чорні кути на логотипі — робимо ідеальне коло */
+.logo-img-wrap {
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 2px;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.5), 0 0 28px rgba(244, 63, 94, 0.3);
+}
+
+.logo-img {
+  border-radius: 50%;
+  transform: scale(1.08);
+}
+
+.showcase-logo-frame {
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 5px;
+  box-shadow:
+    0 0 38px rgba(56, 189, 248, 0.4),
+    0 0 64px rgba(244, 63, 94, 0.28);
+}
+
+.showcase-logo-img {
+  border-radius: 50%;
+  transform: scale(1.06);
+}
+
+/* Зимово-новорічна атмосфера */
+.glass-card {
+  border-color: rgba(186, 230, 253, 0.16);
+}
+
+.glow-purple {
+  background: #38bdf8;
+  opacity: 0.2;
+}
+
+.glow-pink {
+  background: #f43f5e;
+  opacity: 0.22;
+}
+
+.glow-cyan {
+  background: #fbbf24;
+  opacity: 0.14;
+}
+
+/* Святкова гірлянда під шапкою */
+.garland-strip {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  width: 100%;
+  height: 16px;
+  z-index: 895;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  padding-inline: 8px;
+}
+
+.garland-strip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.garland-bulb {
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 60% 60%;
+  margin-top: 1px;
+  animation: bulbTwinkle 2.4s ease-in-out infinite;
+}
+
+.garland-bulb:nth-child(4n + 1) {
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+  animation-delay: 0s;
+}
+
+.garland-bulb:nth-child(4n + 2) {
+  background: #f43f5e;
+  box-shadow: 0 0 10px #f43f5e;
+  animation-delay: 0.6s;
+}
+
+.garland-bulb:nth-child(4n + 3) {
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation-delay: 1.2s;
+}
+
+.garland-bulb:nth-child(4n + 4) {
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation-delay: 1.8s;
+}
+
+@keyframes bulbTwinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.86); }
+}
+
+/* Легкий падаючий сніг на фоні */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.35) 70%, transparent 100%);
+  animation-name: snowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 18px), 50vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+
+/* =========================================================
+   Кнопка входу в шапці (Тільки для власників GeekMarket)
+   ========================================================= */
 .header-admin-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(236, 72, 153, 0.12);
-  border: 1px solid rgba(236, 72, 153, 0.4);
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.42);
   color: var(--text-secondary);
   font-size: 0.68rem;
   font-weight: 700;
@@ -22,7 +175,7 @@
 .header-admin-btn:hover {
   color: var(--text-primary);
   border-color: var(--neon-pink);
-  background: rgba(236, 72, 153, 0.24);
+  background: rgba(244, 63, 94, 0.24);
   transform: translateY(-1px);
 }
 
@@ -69,7 +222,79 @@
   }
 }
 
-/* Плаваюча панель, коли адмін увійшов */
+/* =========================================================
+   Галерея з кількома фото на картці товару
+   ========================================================= */
+.product-gallery {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(11, 11, 18, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.gallery-nav:hover {
+  background: rgba(139, 92, 246, 0.9);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.gallery-nav.prev {
+  left: 8px;
+}
+
+.gallery-nav.next {
+  right: 8px;
+}
+
+.gallery-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(11, 11, 18, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.gallery-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition: transform var(--transition), background var(--transition);
+}
+
+.gallery-dot.active {
+  background: var(--neon-cyan);
+  transform: scale(1.25);
+}
+
+/* =========================================================
+   Плаваюча панель та кнопки адміна
+   ========================================================= */
 .admin-bar {
   position: fixed;
   bottom: 16px;
@@ -84,7 +309,7 @@
   background: rgba(16, 16, 30, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(139, 92, 246, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.55);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
@@ -105,12 +330,11 @@
   border-radius: 9px;
 }
 
-/* Кнопки редагування/видалення прямо на картці товару */
 .product-admin-actions {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   gap: 6px;
 }
@@ -160,11 +384,11 @@
 
 .admin-modal {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 90dvh;
   overflow-y: auto;
   background: #11111e;
-  border: 1px solid rgba(139, 92, 246, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: var(--radius-md);
   padding: 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -231,26 +455,62 @@
   gap: 10px;
   padding: 12px;
   border-radius: var(--radius-sm);
-  border: 1px dashed rgba(6, 182, 212, 0.45);
-  background: rgba(6, 182, 212, 0.05);
+  border: 1px dashed rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.05);
 }
 
-.upload-preview-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* Сітка прев'ю кількох фото в адмінці */
+.upload-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 10px;
 }
 
-.upload-preview-wrap[hidden] {
+.upload-preview-grid[hidden] {
   display: none;
 }
 
-.upload-preview-img {
-  width: 68px;
-  height: 68px;
+.upload-thumb-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 11, 18, 0.8);
+}
+
+.upload-thumb-item img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.upload-thumb-num {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(11, 11, 18, 0.8);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+}
+
+.upload-thumb-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(225, 29, 72, 0.9);
+  color: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .admin-note {

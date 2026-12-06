@@ -1,17 +1,14 @@
 /* =========================================================
-   GEEKMARKET — каталог, Supabase адмінка, Telegram Mini App, замовлення
+   GEEKMARKET — каталог, кілька фото, новорічна тема, адмінка, Telegram
    Підключати ПІСЛЯ prices.js та products.js
    ========================================================= */
 
 const CONFIG = {
-  // Cloudflare Worker для відправки замовлень у Telegram
   ORDER_ENDPOINT: "https://geekmarket-orders.sviderskiidima26.workers.dev",
-  // Google Таблиця (CSV) — опціонально
   PRICE_SHEET_CSV_URL: "",
   INSTAGRAM_URL: "https://www.instagram.com/geek.market.ua/",
   USE_IMAGES: false,
 
-  // Supabase (публічний URL та Publishable key)
   SUPABASE_URL: "https://azgfopwvlxpamvqhjkgw.supabase.co",
   SUPABASE_KEY: "sb_publishable_QCovSporGcvVyHH70EYjAA_7pSM9n4T",
   STORAGE_BUCKET: "product-images"
@@ -19,8 +16,9 @@ const CONFIG = {
 
 const CART_STORAGE_KEY = "geekmarket_cart_v2";
 const SEED_MARKER_ID = "__seeded__";
+const MAX_PRODUCT_PHOTOS = 8;
 
-// Чіткі SVG-іконки (ніколи не ламаються через кодування)
+// Чіткі SVG-іконки
 const ICON_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
 const ICON_LOCK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
@@ -32,7 +30,6 @@ const ICON_GLOBE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" 
 const EMOJI_GIFT = "\u{1F381}";
 const EMOJI_GEAR = "\u2699\uFE0F";
 
-// Ініціалізація клієнта Supabase
 const supabaseClient =
   window.supabase && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY
     ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY)
@@ -52,6 +49,28 @@ function esc(value) {
 
 function formatPrice(amount) {
   return `${Number(amount).toLocaleString("uk-UA")} грн`;
+}
+
+function parseProductImages(raw) {
+  if (!raw) return [];
+  const str = String(raw).trim();
+  if (!str) return [];
+  if (str.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(str);
+      return Array.isArray(parsed) ? parsed.map((u) => String(u).trim()).filter(Boolean) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+  return [str];
+}
+
+function serializeProductImages(images) {
+  const clean = (images || []).map((u) => String(u).trim()).filter(Boolean);
+  if (clean.length === 0) return "";
+  if (clean.length === 1) return clean[0];
+  return JSON.stringify(clean);
 }
 
 function loadCart() {
@@ -105,6 +124,37 @@ async function copyToClipboard(text) {
 }
 
 // =========================================================
+// Новорічні ефекти (гірлянда та сніг)
+// =========================================================
+function initFestiveEffects() {
+  if (elements.garlandStrip) {
+    const bulbCount = window.innerWidth < 600 ? 18 : 34;
+    elements.garlandStrip.innerHTML = Array.from({ length: bulbCount })
+      .map(() => `<span class="garland-bulb"></span>`)
+      .join("");
+  }
+
+  if (elements.snowLayer) {
+    const flakeCount = window.innerWidth < 600 ? 18 : 30;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < flakeCount; i += 1) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      const size = (Math.random() * 4 + 3).toFixed(1);
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+      flake.style.opacity = (Math.random() * 0.55 + 0.25).toFixed(2);
+      flake.style.animationDuration = `${(Math.random() * 8 + 7).toFixed(1)}s`;
+      flake.style.animationDelay = `-${(Math.random() * 12).toFixed(1)}s`;
+      flake.style.setProperty("--drift", `${Math.round(Math.random() * 40 - 20)}px`);
+      fragment.appendChild(flake);
+    }
+    elements.snowLayer.appendChild(fragment);
+  }
+}
+
+// =========================================================
 // Збірка каталогу (шаблон з products.js + база Supabase)
 // =========================================================
 function buildProducts() {
@@ -118,6 +168,7 @@ function buildProducts() {
       const price = priceById[type.priceId];
       if (typeof price !== "number") return;
 
+      const img = CONFIG.USE_IMAGES ? `img/${fandom.id}-${typeId}.jpg` : "";
       result.push({
         id: `${fandom.id}-${typeId}`,
         typeId,
@@ -129,7 +180,8 @@ function buildProducts() {
         category: type.cat,
         categoryLabel: CATEGORY_LABELS[type.cat],
         emoji: type.emoji,
-        image: CONFIG.USE_IMAGES ? `img/${fandom.id}-${typeId}.jpg` : "",
+        images: img ? [img] : [],
+        image: img,
         isNew: (fandom.new || []).includes(typeId),
         searchText: `${type.label} ${fandom.name} ${fandom.keywords} ${CATEGORY_LABELS[type.cat]}`.toLowerCase(),
         fromDb: false
@@ -152,6 +204,7 @@ function mapDbRowToProduct(row) {
   const fandomObj = FANDOMS.find((f) => f.id === row.fandom_id);
   const fandomKeywords = fandomObj ? fandomObj.keywords : "";
   const categoryLabel = CATEGORY_LABELS[row.category] || row.category;
+  const images = parseProductImages(row.image_url);
 
   return {
     id: row.id,
@@ -164,7 +217,8 @@ function mapDbRowToProduct(row) {
     category: row.category,
     categoryLabel,
     emoji: row.emoji || (fandomObj ? fandomObj.emoji : EMOJI_GIFT),
-    image: row.image_url || "",
+    images,
+    image: images[0] || "",
     isNew: Boolean(row.is_new),
     searchText: `${row.title} ${row.fandom_name} ${fandomKeywords} ${row.description || ""} ${categoryLabel}`.toLowerCase(),
     fromDb: true
@@ -182,12 +236,16 @@ const state = {
   lastOrderText: "",
   isAdmin: false,
   isSeeded: false,
-  tgUser: null
+  tgUser: null,
+  adminPhotos: [],
+  removedDbImages: []
 };
 
 const $ = (id) => document.getElementById(id);
 
 const elements = {
+  snowLayer: $("snow-layer"),
+  garlandStrip: $("garland-strip"),
   burgerBtn: $("burger-btn"),
   mainNav: $("main-nav"),
   openCartBtn: $("open-cart-btn"),
@@ -240,7 +298,6 @@ const elements = {
   adminLoginSubmit: $("admin-login-submit"),
   adminProductForm: $("admin-product-form"),
   adminProdId: $("admin-prod-id"),
-  adminProdExistingImg: $("admin-prod-existing-img"),
   adminProdTitle: $("admin-prod-title"),
   adminProdFandom: $("admin-prod-fandom"),
   adminProdCategory: $("admin-prod-category"),
@@ -248,9 +305,7 @@ const elements = {
   adminProdEmoji: $("admin-prod-emoji"),
   adminProdDesc: $("admin-prod-desc"),
   adminProdFile: $("admin-prod-file"),
-  uploadPreviewWrap: $("upload-preview-wrap"),
-  uploadPreviewImg: $("upload-preview-img"),
-  removeProdPhotoBtn: $("remove-prod-photo-btn"),
+  uploadPreviewGrid: $("upload-preview-grid"),
   adminProdNew: $("admin-prod-new"),
   adminProdError: $("admin-prod-error"),
   adminProdSubmit: $("admin-prod-submit")
@@ -323,17 +378,53 @@ async function loadPriceSheet() {
 }
 
 // =========================================================
-// Рендеринг карток
+// Рендеринг карток та галереї
 // =========================================================
 function createProductMediaMarkup(product) {
-  if (product.image) {
-    return `<img src="${esc(product.image)}" alt="${esc(product.title)}" class="product-img" loading="lazy" data-fallback data-emoji="${esc(product.emoji)}" data-label="${esc(product.categoryLabel)}">`;
+  const images = product.images || [];
+  if (images.length === 0) {
+    return `
+      <div class="product-placeholder">
+        <span class="placeholder-emoji" aria-hidden="true">${esc(product.emoji)}</span>
+        <span class="placeholder-fandom">${esc(product.fandomName)}</span>
+      </div>`;
   }
+
+  if (images.length === 1) {
+    return `<img src="${esc(images[0])}" alt="${esc(product.title)}" class="product-img" loading="lazy" data-fallback data-emoji="${esc(product.emoji)}" data-label="${esc(product.categoryLabel)}">`;
+  }
+
+  const dots = images
+    .map(
+      (_, idx) =>
+        `<button type="button" class="gallery-dot${idx === 0 ? " active" : ""}" data-gallery-dot="${esc(product.id)}" data-index="${idx}" aria-label="Фото ${idx + 1}"></button>`
+    )
+    .join("");
+
   return `
-    <div class="product-placeholder">
-      <span class="placeholder-emoji" aria-hidden="true">${esc(product.emoji)}</span>
-      <span class="placeholder-fandom">${esc(product.fandomName)}</span>
+    <div class="product-gallery" data-gallery-id="${esc(product.id)}" data-index="0">
+      <img src="${esc(images[0])}" alt="${esc(product.title)}" class="product-img" loading="lazy" data-fallback data-emoji="${esc(product.emoji)}" data-label="${esc(product.categoryLabel)}">
+      <button type="button" class="gallery-nav prev" data-gallery-prev="${esc(product.id)}" aria-label="Попереднє фото">&#8249;</button>
+      <button type="button" class="gallery-nav next" data-gallery-next="${esc(product.id)}" aria-label="Наступне фото">&#8250;</button>
+      <div class="gallery-dots">${dots}</div>
     </div>`;
+}
+
+function setGallerySlide(galleryEl, targetIndex) {
+  if (!galleryEl) return;
+  const product = productMap.get(galleryEl.dataset.galleryId);
+  if (!product || !product.images || product.images.length < 2) return;
+
+  const total = product.images.length;
+  const safeIndex = ((targetIndex % total) + total) % total;
+  galleryEl.dataset.index = String(safeIndex);
+
+  const img = galleryEl.querySelector(".product-img");
+  if (img) img.src = product.images[safeIndex];
+
+  galleryEl.querySelectorAll(".gallery-dot").forEach((dot, idx) => {
+    dot.classList.toggle("active", idx === safeIndex);
+  });
 }
 
 function createProductCardHTML(product) {
@@ -570,7 +661,7 @@ function removeCartItem(productId) {
 }
 
 // =========================================================
-// Адмін-панель (вхід, додавання, редагування, видалення, фото)
+// Адмін-панель (вхід, додавання, редагування, кілька фото)
 // =========================================================
 function populateAdminSelects() {
   elements.adminProdFandom.innerHTML = FANDOMS.map(
@@ -602,6 +693,34 @@ async function initAdminAuth() {
   });
 }
 
+function clearAdminPhotoObjects() {
+  state.adminPhotos.forEach((p) => {
+    if (p.file && p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+  });
+  state.adminPhotos = [];
+  state.removedDbImages = [];
+}
+
+function renderAdminGalleryPreview() {
+  if (state.adminPhotos.length === 0) {
+    elements.uploadPreviewGrid.innerHTML = "";
+    elements.uploadPreviewGrid.hidden = true;
+    return;
+  }
+
+  elements.uploadPreviewGrid.hidden = false;
+  elements.uploadPreviewGrid.innerHTML = state.adminPhotos
+    .map(
+      (item, idx) => `
+      <div class="upload-thumb-item">
+        <img src="${esc(item.previewUrl)}" alt="Фото ${idx + 1}">
+        <span class="upload-thumb-num">${idx + 1}</span>
+        <button type="button" class="upload-thumb-remove" data-remove-photo-idx="${idx}" title="Прибрати фото" aria-label="Прибрати фото">&times;</button>
+      </div>`
+    )
+    .join("");
+}
+
 function openAdminModal(mode = "login", product = null) {
   elements.adminLoginError.hidden = true;
   elements.adminProdError.hidden = true;
@@ -618,6 +737,7 @@ function openAdminModal(mode = "login", product = null) {
   elements.adminLoginForm.hidden = true;
   elements.adminProductForm.hidden = false;
   elements.adminProdFile.value = "";
+  clearAdminPhotoObjects();
 
   if (product) {
     elements.adminModalTitle.textContent = "Редагувати товар";
@@ -629,15 +749,9 @@ function openAdminModal(mode = "login", product = null) {
     elements.adminProdEmoji.value = product.emoji || EMOJI_GIFT;
     elements.adminProdDesc.value = product.description || "";
     elements.adminProdNew.checked = Boolean(product.isNew);
-    elements.adminProdExistingImg.value = product.image || "";
     elements.adminProdSubmit.textContent = "Зберегти зміни";
 
-    if (product.image) {
-      elements.uploadPreviewImg.src = product.image;
-      elements.uploadPreviewWrap.hidden = false;
-    } else {
-      elements.uploadPreviewWrap.hidden = true;
-    }
+    state.adminPhotos = (product.images || []).map((url) => ({ url, previewUrl: url }));
   } else {
     elements.adminModalTitle.textContent = "Новий товар";
     elements.adminProdId.value = "";
@@ -648,13 +762,14 @@ function openAdminModal(mode = "login", product = null) {
     elements.adminProdEmoji.value = EMOJI_GIFT;
     elements.adminProdDesc.value = "";
     elements.adminProdNew.checked = true;
-    elements.adminProdExistingImg.value = "";
-    elements.uploadPreviewWrap.hidden = true;
     elements.adminProdSubmit.textContent = "Опублікувати товар";
   }
+
+  renderAdminGalleryPreview();
 }
 
 function closeAdminModal() {
+  clearAdminPhotoObjects();
   elements.adminModalBackdrop.hidden = true;
   document.body.classList.remove("no-scroll");
 }
@@ -672,7 +787,7 @@ async function seedTemplatesToDb(excludeId = null) {
       fandom_name: p.fandomName,
       category: p.category,
       emoji: p.emoji,
-      image_url: p.image || "",
+      image_url: serializeProductImages(p.images),
       is_new: p.isNew
     }));
 
@@ -699,7 +814,7 @@ async function seedTemplatesToDb(excludeId = null) {
 
 async function uploadProductImage(file) {
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Файл занадто великий. Максимум — 5 МБ.");
+    throw new Error(`Файл «${file.name}» занадто великий (макс. 5 МБ).`);
   }
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -712,6 +827,19 @@ async function uploadProductImage(file) {
 
   const { data } = supabaseClient.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(filePath);
   return data.publicUrl;
+}
+
+async function removeStorageFiles(urls) {
+  if (!supabaseClient || !Array.isArray(urls) || urls.length === 0) return;
+  const marker = `/${CONFIG.STORAGE_BUCKET}/`;
+  const paths = urls
+    .filter((u) => typeof u === "string" && u.includes(marker))
+    .map((u) => u.split(marker)[1])
+    .filter(Boolean);
+
+  if (paths.length > 0) {
+    await supabaseClient.storage.from(CONFIG.STORAGE_BUCKET).remove(paths).catch(() => {});
+  }
 }
 
 async function deleteProductById(productId) {
@@ -728,14 +856,7 @@ async function deleteProductById(productId) {
     const { error } = await supabaseClient.from("products").delete().eq("id", productId);
     if (error) throw error;
 
-    const bucketMarker = `/${CONFIG.STORAGE_BUCKET}/`;
-    if (product.image && product.image.includes(bucketMarker)) {
-      const filePath = product.image.split(bucketMarker)[1];
-      if (filePath) {
-        await supabaseClient.storage.from(CONFIG.STORAGE_BUCKET).remove([filePath]);
-      }
-    }
-
+    await removeStorageFiles(product.images);
     await loadSupabaseProducts();
     showToast("Товар видалено!");
   } catch (err) {
@@ -789,13 +910,17 @@ async function handleAdminProductSubmit(event) {
 
   elements.adminProdSubmit.disabled = true;
   const origBtnText = elements.adminProdSubmit.textContent;
-  elements.adminProdSubmit.textContent = "Зберігаємо…";
+  elements.adminProdSubmit.textContent = "Завантажуємо…";
 
   try {
-    let imageUrl = elements.adminProdExistingImg.value.trim();
-    const file = elements.adminProdFile.files[0];
-    if (file) {
-      imageUrl = await uploadProductImage(file);
+    const finalUrls = [];
+    for (const item of state.adminPhotos) {
+      if (item.file) {
+        const uploadedUrl = await uploadProductImage(item.file);
+        finalUrls.push(uploadedUrl);
+      } else if (item.url) {
+        finalUrls.push(item.url);
+      }
     }
 
     const editingId = elements.adminProdId.value.trim();
@@ -810,13 +935,14 @@ async function handleAdminProductSubmit(event) {
       fandom_name: fandomObj ? fandomObj.name : fandomId,
       category,
       emoji: elements.adminProdEmoji.value.trim() || (fandomObj ? fandomObj.emoji : EMOJI_GIFT),
-      image_url: imageUrl,
+      image_url: serializeProductImages(finalUrls),
       is_new: elements.adminProdNew.checked
     };
 
     const { error } = await supabaseClient.from("products").upsert([row], { onConflict: "id" });
     if (error) throw error;
 
+    await removeStorageFiles(state.removedDbImages);
     await loadSupabaseProducts();
     closeAdminModal();
     showToast(editingId ? "Товар оновлено!" : "Товар додано на сайт!");
@@ -1028,8 +1154,31 @@ function bindEvents() {
     }
   });
 
-  // Кліки по картках (кошик, редагування, видалення)
+  // Кліки по картках та галереї фото
   document.addEventListener("click", (e) => {
+    const prevBtn = e.target.closest("[data-gallery-prev]");
+    if (prevBtn) {
+      const gallery = prevBtn.closest(".product-gallery");
+      const current = Number(gallery?.dataset.index || 0);
+      setGallerySlide(gallery, current - 1);
+      return;
+    }
+
+    const nextBtn = e.target.closest("[data-gallery-next]");
+    if (nextBtn) {
+      const gallery = nextBtn.closest(".product-gallery");
+      const current = Number(gallery?.dataset.index || 0);
+      setGallerySlide(gallery, current + 1);
+      return;
+    }
+
+    const dotBtn = e.target.closest("[data-gallery-dot]");
+    if (dotBtn) {
+      const gallery = dotBtn.closest(".product-gallery");
+      setGallerySlide(gallery, Number(dotBtn.dataset.index || 0));
+      return;
+    }
+
     const addBtn = e.target.closest("[data-add-id]");
     if (addBtn) {
       addToCart(addBtn.dataset.addId, addBtn);
@@ -1049,7 +1198,27 @@ function bindEvents() {
     }
   });
 
-  // Якщо фото не завантажилось, показуємо заглушку
+  // Свайп пальцем по галереї фото на телефоні
+  let touchStartX = 0;
+  let touchGallery = null;
+  document.addEventListener("touchstart", (e) => {
+    const gallery = e.target.closest(".product-gallery");
+    if (!gallery || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchGallery = gallery;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (!touchGallery || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 35) {
+      const current = Number(touchGallery.dataset.index || 0);
+      setGallerySlide(touchGallery, dx < 0 ? current + 1 : current - 1);
+    }
+    touchGallery = null;
+  }, { passive: true });
+
+  // Заглушка при помилці завантаження фото
   document.addEventListener(
     "error",
     (e) => {
@@ -1146,22 +1315,47 @@ function bindEvents() {
   elements.adminLoginForm.addEventListener("submit", handleAdminLogin);
   elements.adminProductForm.addEventListener("submit", handleAdminProductSubmit);
 
+  // Додавання кількох фото в адмінці
   elements.adminProdFile.addEventListener("change", () => {
-    const file = elements.adminProdFile.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      elements.uploadPreviewImg.src = ev.target.result;
-      elements.uploadPreviewWrap.hidden = false;
-    };
-    reader.readAsDataURL(file);
+    const files = Array.from(elements.adminProdFile.files || []);
+    if (files.length === 0) return;
+
+    for (const file of files) {
+      if (state.adminPhotos.length >= MAX_PRODUCT_PHOTOS) {
+        showToast(`Максимум ${MAX_PRODUCT_PHOTOS} фото на один товар`);
+        break;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast(`Файл «${file.name}» більший за 5 МБ`);
+        continue;
+      }
+      state.adminPhotos.push({
+        file,
+        previewUrl: URL.createObjectURL(file)
+      });
+    }
+
+    elements.adminProdFile.value = "";
+    renderAdminGalleryPreview();
   });
 
-  elements.removeProdPhotoBtn.addEventListener("click", () => {
-    elements.adminProdFile.value = "";
-    elements.adminProdExistingImg.value = "";
-    elements.uploadPreviewImg.src = "";
-    elements.uploadPreviewWrap.hidden = true;
+  // Видалення одного фото з прев'ю в адмінці
+  elements.uploadPreviewGrid.addEventListener("click", (e) => {
+    const removeBtn = e.target.closest("[data-remove-photo-idx]");
+    if (!removeBtn) return;
+
+    const idx = Number(removeBtn.dataset.removePhotoIdx);
+    const removed = state.adminPhotos[idx];
+    if (!removed) return;
+
+    if (removed.file && removed.previewUrl) {
+      URL.revokeObjectURL(removed.previewUrl);
+    } else if (removed.url) {
+      state.removedDbImages.push(removed.url);
+    }
+
+    state.adminPhotos.splice(idx, 1);
+    renderAdminGalleryPreview();
   });
 }
 
@@ -1174,6 +1368,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   elements.orderInstagramBtn.href = CONFIG.INSTAGRAM_URL;
 
+  initFestiveEffects();
   populateAdminSelects();
   renderStores();
   renderDeliveryOptions();
