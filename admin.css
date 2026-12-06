@@ -1,0 +1,213 @@
+/* =========================================================
+   GEEKMARKET — Стилі адмін-панелі та кнопок керування
+   ========================================================= */
+
+.admin-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.admin-trigger-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--neon-purple);
+  background: rgba(139, 92, 246, 0.24);
+}
+
+/* Плаваюча панель, коли адмін увійшов */
+.admin-bar {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 880;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(16, 16, 30, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.admin-bar[hidden] {
+  display: none;
+}
+
+.admin-bar-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  margin-right: 4px;
+}
+
+.btn-sm {
+  padding: 8px 13px;
+  font-size: 0.82rem;
+  border-radius: 9px;
+}
+
+/* Кнопки редагування/видалення прямо на картці товару */
+.product-admin-actions {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.card-admin-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  background: rgba(11, 11, 18, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.card-admin-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--neon-cyan);
+  background: rgba(139, 92, 246, 0.85);
+}
+
+.card-admin-btn.delete:hover {
+  border-color: #fb7185;
+  background: rgba(225, 29, 72, 0.85);
+}
+
+/* Модальне вікно адмінки */
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(5, 5, 10, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.admin-modal-backdrop[hidden] {
+  display: none;
+}
+
+.admin-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #11111e;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-modal-header h2 {
+  font-family: 'Rubik', 'Montserrat', sans-serif;
+  font-size: 1.2rem;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.admin-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 480px) {
+  .admin-row-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.admin-textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.admin-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-checkbox-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--neon-pink);
+}
+
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(6, 182, 212, 0.45);
+  background: rgba(6, 182, 212, 0.05);
+}
+
+.upload-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload-preview-wrap[hidden] {
+  display: none;
+}
+
+.upload-preview-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.admin-note {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}

@@ -1,22 +1,33 @@
 /* =========================================================
-   GEEKMARKET — каталог, фільтри за фандомом, кошик, замовлення в Telegram
+   GEEKMARKET — каталог, Supabase адмінка, Telegram Mini App, замовлення
    Підключати ПІСЛЯ prices.js та products.js
    ========================================================= */
 
 const CONFIG = {
-  // URL твого Cloudflare Worker (див. README.md). Порожньо = замовлення копіюється в буфер для Instagram.
-  ORDER_ENDPOINT: "",
-  // Посилання на опубліковану Google Таблицю (CSV) з актуальними цінами. Порожньо = ціни з prices.js.
+  // Cloudflare Worker для відправки замовлень у Telegram
+  ORDER_ENDPOINT: "https://geekmarket-orders.sviderskiidima26.workers.dev",
+  // Google Таблиця (CSV) — опціонально
   PRICE_SHEET_CSV_URL: "",
   INSTAGRAM_URL: "https://www.instagram.com/geek.market.ua/",
-  // true = шукати фото в img/<id>.jpg (наприклад img/genshin-cards.jpg), інакше емодзі-заглушки
-  USE_IMAGES: false
+  USE_IMAGES: false,
+
+  // Supabase (публічний URL та Publishable key)
+  SUPABASE_URL: "https://azgfopwvlxpamvqhjkgw.supabase.co",
+  SUPABASE_KEY: "sb_publishable_QCovSporGcvVyHH70EYjAA_7pSM9n4T",
+  STORAGE_BUCKET: "product-images"
 };
 
 const CART_STORAGE_KEY = "geekmarket_cart_v2";
+const SEED_MARKER_ID = "__seeded__";
 
 const ICON_PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+
+// Ініціалізація клієнта Supabase
+const supabaseClient =
+  window.supabase && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY
+    ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY)
+    : null;
 
 // =========================================================
 // Допоміжні функції
@@ -65,7 +76,7 @@ async function copyToClipboard(text) {
       await navigator.clipboard.writeText(text);
       return true;
     } catch (err) {
-      /* пробуємо запасний спосіб */
+      /* запасний спосіб */
     }
   }
   const textarea = document.createElement("textarea");
@@ -85,7 +96,7 @@ async function copyToClipboard(text) {
 }
 
 // =========================================================
-// Збірка каталогу з FANDOMS + TYPES + priceList
+// Збірка каталогу (шаблон з products.js + база Supabase)
 // =========================================================
 function buildProducts() {
   const priceById = Object.fromEntries(priceList.map((p) => [p.id, p.price]));
@@ -111,7 +122,8 @@ function buildProducts() {
         emoji: type.emoji,
         image: CONFIG.USE_IMAGES ? `img/${fandom.id}-${typeId}.jpg` : "",
         isNew: (fandom.new || []).includes(typeId),
-        searchText: `${type.label} ${fandom.name} ${fandom.keywords} ${CATEGORY_LABELS[type.cat]}`.toLowerCase()
+        searchText: `${type.label} ${fandom.name} ${fandom.keywords} ${CATEGORY_LABELS[type.cat]}`.toLowerCase(),
+        fromDb: false
       });
     });
   });
@@ -119,8 +131,36 @@ function buildProducts() {
   return result;
 }
 
-const products = buildProducts();
-const productMap = new Map(products.map((p) => [p.id, p]));
+const templateProducts = buildProducts();
+let products = [...templateProducts];
+let productMap = new Map(products.map((p) => [p.id, p]));
+
+function rebuildProductMap() {
+  productMap = new Map(products.map((p) => [p.id, p]));
+}
+
+function mapDbRowToProduct(row) {
+  const fandomObj = FANDOMS.find((f) => f.id === row.fandom_id);
+  const fandomKeywords = fandomObj ? fandomObj.keywords : "";
+  const categoryLabel = CATEGORY_LABELS[row.category] || row.category;
+
+  return {
+    id: row.id,
+    typeId: row.id,
+    fandomId: row.fandom_id,
+    fandomName: row.fandom_name || (fandomObj ? fandomObj.name : row.fandom_id),
+    title: row.title,
+    description: row.description || "",
+    price: Number(row.price) || 0,
+    category: row.category,
+    categoryLabel,
+    emoji: row.emoji || (fandomObj ? fandomObj.emoji : "������"),
+    image: row.image_url || "",
+    isNew: Boolean(row.is_new),
+    searchText: `${row.title} ${row.fandom_name} ${fandomKeywords} ${row.description || ""} ${categoryLabel}`.toLowerCase(),
+    fromDb: true
+  };
+}
 
 // =========================================================
 // Стан та DOM
@@ -130,7 +170,10 @@ const state = {
   fandom: "all",
   query: "",
   cart: loadCart(),
-  lastOrderText: ""
+  lastOrderText: "",
+  isAdmin: false,
+  isSeeded: false,
+  tgUser: null
 };
 
 const $ = (id) => document.getElementById(id);
@@ -171,14 +214,72 @@ const elements = {
   filterTabs: $("filter-tabs"),
   fandomTabs: $("fandom-tabs"),
   storesGrid: $("stores-grid"),
-  toastContainer: $("toast-container")
+  toastContainer: $("toast-container"),
+
+  // Адмінка
+  openAdminBtn: $("open-admin-btn"),
+  adminBar: $("admin-bar"),
+  adminAddBtn: $("admin-add-btn"),
+  adminLogoutBtn: $("admin-logout-btn"),
+  adminModalBackdrop: $("admin-modal-backdrop"),
+  closeAdminModal: $("close-admin-modal"),
+  adminModalTitle: $("admin-modal-title"),
+  adminLoginForm: $("admin-login-form"),
+  adminEmail: $("admin-email"),
+  adminPassword: $("admin-password"),
+  adminLoginError: $("admin-login-error"),
+  adminLoginSubmit: $("admin-login-submit"),
+  adminProductForm: $("admin-product-form"),
+  adminProdId: $("admin-prod-id"),
+  adminProdExistingImg: $("admin-prod-existing-img"),
+  adminProdTitle: $("admin-prod-title"),
+  adminProdFandom: $("admin-prod-fandom"),
+  adminProdCategory: $("admin-prod-category"),
+  adminProdPrice: $("admin-prod-price"),
+  adminProdEmoji: $("admin-prod-emoji"),
+  adminProdDesc: $("admin-prod-desc"),
+  adminProdFile: $("admin-prod-file"),
+  uploadPreviewWrap: $("upload-preview-wrap"),
+  uploadPreviewImg: $("upload-preview-img"),
+  removeProdPhotoBtn: $("remove-prod-photo-btn"),
+  adminProdNew: $("admin-prod-new"),
+  adminProdError: $("admin-prod-error"),
+  adminProdSubmit: $("admin-prod-submit")
 };
 
 // =========================================================
-// Актуальні ціни з Google Таблиці (необов'язково)
-// CSV з двома колонками: id,price
-// id може бути типом товару (cards) або повним id (genshin-cards)
+// Завантаження товарів з Supabase + Google Таблиця (опціонально)
 // =========================================================
+async function loadSupabaseProducts() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    if (!Array.isArray(data)) return;
+
+    state.isSeeded = data.some((row) => row.id === SEED_MARKER_ID);
+    const dbProducts = data.filter((row) => row.id !== SEED_MARKER_ID).map(mapDbRowToProduct);
+
+    if (state.isSeeded) {
+      products = dbProducts;
+    } else {
+      const dbIds = new Set(dbProducts.map((p) => p.id));
+      const remainingTemplate = templateProducts.filter((p) => !dbIds.has(p.id));
+      products = [...dbProducts, ...remainingTemplate];
+    }
+
+    rebuildProductMap();
+    renderFandomTabs();
+    renderAll();
+  } catch (err) {
+    console.warn("Помилка завантаження товарів з Supabase:", err);
+  }
+}
+
 function parseCsvPrices(text) {
   const map = {};
   text.split(/\r?\n/).forEach((line) => {
@@ -199,6 +300,7 @@ async function loadPriceSheet() {
     const map = parseCsvPrices(await res.text());
     let changed = 0;
     products.forEach((p) => {
+      if (p.fromDb) return;
       const value = map[p.id] ?? map[p.typeId];
       if (value != null && value !== p.price) {
         p.price = value;
@@ -207,7 +309,7 @@ async function loadPriceSheet() {
     });
     if (changed > 0) renderAll();
   } catch (err) {
-    console.warn("Не вдалося завантажити таблицю цін, використовую prices.js:", err);
+    console.warn("Не вдалося завантажити таблицю цін:", err);
   }
 }
 
@@ -227,6 +329,13 @@ function createProductMediaMarkup(product) {
 
 function createProductCardHTML(product) {
   const newBadge = product.isNew ? `<span class="badge-new">New</span>` : "";
+  const adminActions = state.isAdmin
+    ? `<div class="product-admin-actions">
+         <button type="button" class="card-admin-btn edit" data-edit-id="${esc(product.id)}" title="Редагувати товар" aria-label="Редагувати">✏️</button>
+         <button type="button" class="card-admin-btn delete" data-delete-id="${esc(product.id)}" title="Видалити товар" aria-label="Видалити">������️</button>
+       </div>`
+    : "";
+
   return `
     <article class="product-card glass-card">
       <div class="product-media">
@@ -235,6 +344,7 @@ function createProductCardHTML(product) {
           <span class="badge-category">${esc(product.categoryLabel)}</span>
           ${newBadge}
         </div>
+        ${adminActions}
       </div>
       <div class="product-body">
         <h3 class="product-title">${esc(product.title)}</h3>
@@ -291,7 +401,7 @@ function renderFandomTabs() {
   });
 
   const chips = [
-    { id: "all", emoji: "🌐", name: "Усі фандоми", count: products.length },
+    { id: "all", emoji: "������", name: "Усі фандоми", count: products.length },
     ...FANDOMS.map((f) => ({ id: f.id, emoji: f.emoji, name: f.name, count: counts[f.id] || 0 }))
   ];
 
@@ -385,10 +495,14 @@ function renderCart() {
   elements.cartTotalPrice.textContent = formatPrice(total);
 
   elements.cartItems.innerHTML = getCartLines()
-    .map(
-      ({ item, product }) => `
+    .map(({ item, product }) => {
+      const thumb = product.image
+        ? `<img src="${esc(product.image)}" alt="${esc(product.title)}">`
+        : `<span aria-hidden="true">${esc(product.emoji)}</span>`;
+
+      return `
       <div class="cart-item">
-        <div class="cart-item-thumb"><span aria-hidden="true">${esc(product.emoji)}</span></div>
+        <div class="cart-item-thumb">${thumb}</div>
         <div class="cart-item-info">
           <h4 class="cart-item-title">${esc(product.title)}</h4>
           <div class="cart-item-price">${formatPrice(product.price * item.qty)}</div>
@@ -401,8 +515,8 @@ function renderCart() {
           </div>
           <button type="button" class="remove-item-btn" data-action="remove" data-id="${esc(product.id)}">Видалити</button>
         </div>
-      </div>`
-    )
+      </div>`;
+    })
     .join("");
 }
 
@@ -446,6 +560,266 @@ function removeCartItem(productId) {
 }
 
 // =========================================================
+// Адмін-панель (вхід, додавання, редагування, видалення, фото)
+// =========================================================
+function populateAdminSelects() {
+  elements.adminProdFandom.innerHTML = FANDOMS.map(
+    (f) => `<option value="${esc(f.id)}">${esc(f.emoji)} ${esc(f.name)}</option>`
+  ).join("");
+
+  elements.adminProdCategory.innerHTML = Object.entries(CATEGORY_LABELS)
+    .map(([key, label]) => `<option value="${esc(key)}">${esc(label)}</option>`)
+    .join("");
+}
+
+function updateAdminUI(isAdmin) {
+  state.isAdmin = Boolean(isAdmin);
+  elements.adminBar.hidden = !state.isAdmin;
+  elements.openAdminBtn.innerHTML = state.isAdmin
+    ? `<span aria-hidden="true">✅</span><span>Адмін (у системі)</span>`
+    : `<span aria-hidden="true">⚙️</span><span>Адмін-вхід</span>`;
+  renderAll();
+}
+
+async function initAdminAuth() {
+  if (!supabaseClient) return;
+  const { data } = await supabaseClient.auth.getSession();
+  updateAdminUI(Boolean(data?.session));
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    updateAdminUI(Boolean(session));
+  });
+}
+
+function openAdminModal(mode = "login", product = null) {
+  elements.adminLoginError.hidden = true;
+  elements.adminProdError.hidden = true;
+  elements.adminModalBackdrop.hidden = false;
+  document.body.classList.add("no-scroll");
+
+  if (mode === "login" || !state.isAdmin) {
+    elements.adminModalTitle.textContent = "Вхід для адміністратора";
+    elements.adminLoginForm.hidden = false;
+    elements.adminProductForm.hidden = true;
+    return;
+  }
+
+  elements.adminLoginForm.hidden = true;
+  elements.adminProductForm.hidden = false;
+  elements.adminProdFile.value = "";
+
+  if (product) {
+    elements.adminModalTitle.textContent = "Редагувати товар";
+    elements.adminProdId.value = product.id;
+    elements.adminProdTitle.value = product.title;
+    elements.adminProdFandom.value = product.fandomId;
+    elements.adminProdCategory.value = product.category;
+    elements.adminProdPrice.value = product.price;
+    elements.adminProdEmoji.value = product.emoji || "������";
+    elements.adminProdDesc.value = product.description || "";
+    elements.adminProdNew.checked = Boolean(product.isNew);
+    elements.adminProdExistingImg.value = product.image || "";
+    elements.adminProdSubmit.textContent = "Зберегти зміни";
+
+    if (product.image) {
+      elements.uploadPreviewImg.src = product.image;
+      elements.uploadPreviewWrap.hidden = false;
+    } else {
+      elements.uploadPreviewWrap.hidden = true;
+    }
+  } else {
+    elements.adminModalTitle.textContent = "Новий товар";
+    elements.adminProdId.value = "";
+    elements.adminProdTitle.value = "";
+    elements.adminProdFandom.value = state.fandom !== "all" ? state.fandom : "genshin";
+    elements.adminProdCategory.value = state.category !== "all" ? state.category : "figures";
+    elements.adminProdPrice.value = "";
+    elements.adminProdEmoji.value = "������";
+    elements.adminProdDesc.value = "";
+    elements.adminProdNew.checked = true;
+    elements.adminProdExistingImg.value = "";
+    elements.uploadPreviewWrap.hidden = true;
+    elements.adminProdSubmit.textContent = "Опублікувати товар";
+  }
+}
+
+function closeAdminModal() {
+  elements.adminModalBackdrop.hidden = true;
+  document.body.classList.remove("no-scroll");
+}
+
+async function seedTemplatesToDb(excludeId = null) {
+  if (!supabaseClient || state.isSeeded) return;
+  const rows = templateProducts
+    .filter((p) => p.id !== excludeId)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      description: p.description,
+      price: p.price,
+      fandom_id: p.fandomId,
+      fandom_name: p.fandomName,
+      category: p.category,
+      emoji: p.emoji,
+      image_url: p.image || "",
+      is_new: p.isNew
+    }));
+
+  rows.push({
+    id: SEED_MARKER_ID,
+    title: "System seed marker",
+    description: "",
+    price: 0,
+    fandom_id: "_sys",
+    fandom_name: "_sys",
+    category: "_sys",
+    emoji: "⚙️",
+    image_url: "",
+    is_new: false
+  });
+
+  const { error } = await supabaseClient
+    .from("products")
+    .upsert(rows, { onConflict: "id", ignoreDuplicates: true });
+
+  if (error) throw error;
+  state.isSeeded = true;
+}
+
+async function uploadProductImage(file) {
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("Файл занадто великий. Максимум — 5 МБ.");
+  }
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from(CONFIG.STORAGE_BUCKET)
+    .upload(filePath, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+
+  if (uploadError) throw uploadError;
+
+  const { data } = supabaseClient.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+async function deleteProductById(productId) {
+  if (!supabaseClient || !state.isAdmin) return;
+  const product = productMap.get(productId);
+  if (!product) return;
+  if (!confirm(`Видалити «${product.title}»?`)) return;
+
+  try {
+    if (!state.isSeeded) {
+      await seedTemplatesToDb(productId);
+    }
+
+    const { error } = await supabaseClient.from("products").delete().eq("id", productId);
+    if (error) throw error;
+
+    // Якщо фото лежало в нашому Supabase Storage — прибираємо файл
+    const bucketMarker = `/${CONFIG.STORAGE_BUCKET}/`;
+    if (product.image && product.image.includes(bucketMarker)) {
+      const filePath = product.image.split(bucketMarker)[1];
+      if (filePath) {
+        await supabaseClient.storage.from(CONFIG.STORAGE_BUCKET).remove([filePath]);
+      }
+    }
+
+    await loadSupabaseProducts();
+    showToast("Товар видалено!");
+  } catch (err) {
+    showToast(`Помилка видалення: ${err.message}`);
+  }
+}
+
+async function handleAdminLogin(event) {
+  event.preventDefault();
+  if (!supabaseClient) return;
+
+  elements.adminLoginError.hidden = true;
+  elements.adminLoginSubmit.disabled = true;
+  elements.adminLoginSubmit.textContent = "Входимо…";
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: elements.adminEmail.value.trim(),
+      password: elements.adminPassword.value
+    });
+    if (error) throw error;
+
+    elements.adminPassword.value = "";
+    showToast("Вітаємо, адмін!");
+    openAdminModal("add");
+  } catch (err) {
+    elements.adminLoginError.textContent = "Невірний email або пароль.";
+    elements.adminLoginError.hidden = false;
+  } finally {
+    elements.adminLoginSubmit.disabled = false;
+    elements.adminLoginSubmit.textContent = "Увійти";
+  }
+}
+
+async function handleAdminProductSubmit(event) {
+  event.preventDefault();
+  if (!supabaseClient || !state.isAdmin) return;
+
+  elements.adminProdError.hidden = true;
+  const title = elements.adminProdTitle.value.trim();
+  const price = Number(elements.adminProdPrice.value);
+  const fandomId = elements.adminProdFandom.value;
+  const fandomObj = FANDOMS.find((f) => f.id === fandomId);
+  const category = elements.adminProdCategory.value;
+
+  if (!title || !Number.isFinite(price) || price < 0) {
+    elements.adminProdError.textContent = "Перевір назву та коректну ціну.";
+    elements.adminProdError.hidden = false;
+    return;
+  }
+
+  elements.adminProdSubmit.disabled = true;
+  const origBtnText = elements.adminProdSubmit.textContent;
+  elements.adminProdSubmit.textContent = "Зберігаємо…";
+
+  try {
+    let imageUrl = elements.adminProdExistingImg.value.trim();
+    const file = elements.adminProdFile.files[0];
+    if (file) {
+      imageUrl = await uploadProductImage(file);
+    }
+
+    const editingId = elements.adminProdId.value.trim();
+    const id = editingId || `${fandomId}-${Date.now().toString(36)}`;
+
+    const row = {
+      id,
+      title,
+      description: elements.adminProdDesc.value.trim(),
+      price: Math.round(price),
+      fandom_id: fandomId,
+      fandom_name: fandomObj ? fandomObj.name : fandomId,
+      category,
+      emoji: elements.adminProdEmoji.value.trim() || (fandomObj ? fandomObj.emoji : "������"),
+      image_url: imageUrl,
+      is_new: elements.adminProdNew.checked
+    };
+
+    const { error } = await supabaseClient.from("products").upsert([row], { onConflict: "id" });
+    if (error) throw error;
+
+    await loadSupabaseProducts();
+    closeAdminModal();
+    showToast(editingId ? "Товар оновлено!" : "Товар додано на сайт!");
+  } catch (err) {
+    elements.adminProdError.textContent = err.message || "Помилка збереження товару.";
+    elements.adminProdError.hidden = false;
+  } finally {
+    elements.adminProdSubmit.disabled = false;
+    elements.adminProdSubmit.textContent = origBtnText;
+  }
+}
+
+// =========================================================
 // Шухляда кошика та меню
 // =========================================================
 function openCartDrawer() {
@@ -474,6 +848,32 @@ function toggleNovaPoshtaField() {
 }
 
 // =========================================================
+// Telegram Mini App інтеграція
+// =========================================================
+function initTelegramMiniApp() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initData) return;
+
+  tg.ready();
+  tg.expand();
+
+  const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user) {
+    state.tgUser = {
+      id: user.id,
+      username: user.username || "",
+      firstName: user.first_name || ""
+    };
+
+    if (!elements.customerContact.value.trim()) {
+      elements.customerContact.value = user.username
+        ? `@${user.username}`
+        : `${user.first_name || "Telegram"} (ID: ${user.id})`;
+    }
+  }
+}
+
+// =========================================================
 // Замовлення
 // =========================================================
 function buildOrderText({ contact, deliveryText }) {
@@ -482,14 +882,14 @@ function buildOrderText({ contact, deliveryText }) {
     ({ item, product }, idx) => `${idx + 1}. ${product.title} × ${item.qty} — ${formatPrice(product.price * item.qty)}`
   );
   return [
-    "🛒 Замовлення з сайту GeekMarket",
+    "������ Замовлення з сайту GeekMarket",
     "",
     "Товари:",
     ...lines,
     "",
-    `💰 Разом: ${formatPrice(total)}`,
-    `🚚 Отримання: ${deliveryText}`,
-    `📞 Контакт: ${contact}`
+    `������ Разом: ${formatPrice(total)}`,
+    `������ Отримання: ${deliveryText}`,
+    `������ Контакт: ${contact}`
   ].join("\n");
 }
 
@@ -532,7 +932,6 @@ function showOrderResult({ sent, orderId, text }) {
 async function handleCheckoutSubmit(event) {
   event.preventDefault();
 
-  // Антиспам: боти заповнюють приховане поле
   if (elements.honeypot && elements.honeypot.value) return;
 
   const contact = elements.customerContact.value.trim();
@@ -553,6 +952,8 @@ async function handleCheckoutSubmit(event) {
     contact,
     delivery: deliveryText,
     total,
+    source: state.tgUser ? "telegram_mini_app" : "website",
+    tgUser: state.tgUser,
     items: getCartLines().map(({ item, product }) => ({
       id: product.id,
       title: product.title,
@@ -574,8 +975,8 @@ async function handleCheckoutSubmit(event) {
       sent = true;
       orderId = data.orderId || "";
     } catch (err) {
-      console.warn("Не вдалося відправити в Telegram, пробуємо копіювання:", err);
-      showToast("Не вдалося відправити, скопіюємо замовлення для Instagram");
+      console.warn("Не вдалося відправити в Telegram, копіюємо текст:", err);
+      showToast("Не вдалося відправити автоматично, скопіюємо для Instagram");
     }
   }
 
@@ -612,17 +1013,33 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeCartDrawer();
+      closeAdminModal();
       toggleMobileNav(true);
     }
   });
 
-  // Додавання в кошик (делегування)
+  // Кліки по картках (кошик, редагування, видалення)
   document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-add-id]");
-    if (btn) addToCart(btn.dataset.addId, btn);
+    const addBtn = e.target.closest("[data-add-id]");
+    if (addBtn) {
+      addToCart(addBtn.dataset.addId, addBtn);
+      return;
+    }
+
+    const editBtn = e.target.closest("[data-edit-id]");
+    if (editBtn && state.isAdmin) {
+      const product = productMap.get(editBtn.dataset.editId);
+      if (product) openAdminModal("edit", product);
+      return;
+    }
+
+    const deleteBtn = e.target.closest("[data-delete-id]");
+    if (deleteBtn && state.isAdmin) {
+      deleteProductById(deleteBtn.dataset.deleteId);
+    }
   });
 
-  // Якщо фото товару не знайшлось, показуємо заглушку
+  // Якщо фото не завантажилось, показуємо заглушку
   document.addEventListener(
     "error",
     (e) => {
@@ -646,7 +1063,6 @@ function bindEvents() {
     if (btn.dataset.action === "remove") removeCartItem(id);
   });
 
-  // Категорії
   elements.filterTabs.addEventListener("click", (e) => {
     const btn = e.target.closest(".filter-btn");
     if (!btn) return;
@@ -655,7 +1071,6 @@ function bindEvents() {
     renderCatalog();
   });
 
-  // Фандоми
   elements.fandomTabs.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-fandom]");
     if (!btn) return;
@@ -665,7 +1080,6 @@ function bindEvents() {
     syncUrl();
   });
 
-  // Пошук
   elements.searchInput.addEventListener("input", (e) => {
     state.query = e.target.value;
     elements.searchClear.hidden = state.query.length === 0;
@@ -700,18 +1114,57 @@ function bindEvents() {
     await copyToClipboard(state.lastOrderText);
     showToast("Замовлення скопійовано!");
   });
+
+  // Події адмін-панелі
+  elements.openAdminBtn.addEventListener("click", () => {
+    openAdminModal(state.isAdmin ? "add" : "login");
+  });
+
+  elements.adminAddBtn.addEventListener("click", () => openAdminModal("add"));
+
+  elements.adminLogoutBtn.addEventListener("click", async () => {
+    if (!supabaseClient) return;
+    await supabaseClient.auth.signOut();
+    showToast("Ти вийшов з адмінки");
+  });
+
+  elements.closeAdminModal.addEventListener("click", closeAdminModal);
+  elements.adminModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === elements.adminModalBackdrop) closeAdminModal();
+  });
+
+  elements.adminLoginForm.addEventListener("submit", handleAdminLogin);
+  elements.adminProductForm.addEventListener("submit", handleAdminProductSubmit);
+
+  elements.adminProdFile.addEventListener("change", () => {
+    const file = elements.adminProdFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      elements.uploadPreviewImg.src = ev.target.result;
+      elements.uploadPreviewWrap.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  elements.removeProdPhotoBtn.addEventListener("click", () => {
+    elements.adminProdFile.value = "";
+    elements.adminProdExistingImg.value = "";
+    elements.uploadPreviewImg.src = "";
+    elements.uploadPreviewWrap.hidden = true;
+  });
 }
 
 // =========================================================
 // Ініціалізація
 // =========================================================
 document.addEventListener("DOMContentLoaded", () => {
-  // Початковий фандом із посилання: ?fandom=genshin
   const fromUrl = new URLSearchParams(window.location.search).get("fandom");
   if (fromUrl && FANDOMS.some((f) => f.id === fromUrl)) state.fandom = fromUrl;
 
   elements.orderInstagramBtn.href = CONFIG.INSTAGRAM_URL;
 
+  populateAdminSelects();
   renderStores();
   renderDeliveryOptions();
   renderCategoryTabs();
@@ -719,6 +1172,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAll();
   toggleNovaPoshtaField();
   bindEvents();
+  initTelegramMiniApp();
+  initAdminAuth();
+  loadSupabaseProducts();
   loadPriceSheet();
 
   if (fromUrl && state.fandom === fromUrl) {

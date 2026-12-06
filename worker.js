@@ -1,12 +1,12 @@
 /**
- * GeekMarket — Cloudflare Worker: приймає замовлення з сайту і шле їх у Telegram.
+ * GeekMarket вЂ” Cloudflare Worker: РїСЂРёР№РјР°С” Р·Р°РјРѕРІР»РµРЅРЅСЏ Р· СЃР°Р№С‚Сѓ С– С€Р»Рµ С—С… Сѓ Telegram.
  *
- * Змінні (Workers → Settings → Variables and Secrets):
- *   BOT_TOKEN        — токен бота від @BotFather            (Secret!)
- *   CHAT_ID          — id чату/групи, куди слати замовлення
- *   ALLOWED_ORIGINS  — через кому, напр. https://boredoboy.github.io
+ * Р—РјС–РЅРЅС– (Workers в†’ Settings в†’ Variables and Secrets):
+ *   BOT_TOKEN        вЂ” С‚РѕРєРµРЅ Р±РѕС‚Р° РІС–Рґ @BotFather            (Secret!)
+ *   CHAT_ID          вЂ” id С‡Р°С‚Сѓ/РіСЂСѓРїРё, РєСѓРґРё СЃР»Р°С‚Рё Р·Р°РјРѕРІР»РµРЅРЅСЏ
+ *   ALLOWED_ORIGINS  вЂ” С‡РµСЂРµР· РєРѕРјСѓ, РЅР°РїСЂ. https://boredoboy.github.io
  *
- * Токен бота НІКОЛИ не кладемо в код сайту, тільки сюди.
+ * РўРѕРєРµРЅ Р±РѕС‚Р° РќР†РљРћР›Р РЅРµ РєР»Р°РґРµРјРѕ РІ РєРѕРґ СЃР°Р№С‚Сѓ, С‚С–Р»СЊРєРё СЃСЋРґРё.
  */
 
 const MAX_ITEMS = 30;
@@ -52,7 +52,7 @@ export default {
       return jsonResponse({ ok: false, error: "bad_json" }, 400, cors);
     }
 
-    // --- Валідація ---
+    // --- Р’Р°Р»С–РґР°С†С–СЏ ---
     const contact = clip(data.contact, 80);
     const delivery = clip(data.delivery, 240);
     const rawItems = Array.isArray(data.items) ? data.items.slice(0, MAX_ITEMS) : [];
@@ -74,25 +74,25 @@ export default {
       return jsonResponse({ ok: false, error: "invalid" }, 400, cors);
     }
 
-    // Суму рахуємо самі, а не довіряємо клієнту
+    // РЎСѓРјСѓ СЂР°С…СѓС”РјРѕ СЃР°РјС–, Р° РЅРµ РґРѕРІС–СЂСЏС”РјРѕ РєР»С–С”РЅС‚Сѓ
     const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const orderId = Date.now().toString(36).slice(-5).toUpperCase();
 
     const lines = items.map(
-      (i, idx) => `${idx + 1}. ${escHtml(i.title)} × ${i.qty} — ${(i.price * i.qty).toLocaleString("uk-UA")} грн`
+      (i, idx) => `${idx + 1}. ${escHtml(i.title)} Г— ${i.qty} вЂ” ${(i.price * i.qty).toLocaleString("uk-UA")} РіСЂРЅ`
     );
 
     const text = [
-      `🛒 <b>Нове замовлення #${orderId}</b>`,
+      `рџ›’ <b>РќРѕРІРµ Р·Р°РјРѕРІР»РµРЅРЅСЏ #${orderId}</b>`,
       "",
       ...lines,
       "",
-      `💰 <b>Разом: ${total.toLocaleString("uk-UA")} грн</b>`,
-      `🚚 ${escHtml(delivery)}`,
-      `📞 ${escHtml(contact)}`
+      `рџ’° <b>Р Р°Р·РѕРј: ${total.toLocaleString("uk-UA")} РіСЂРЅ</b>`,
+      `рџљљ ${escHtml(delivery)}`,
+      `рџ“ћ ${escHtml(contact)}`
     ].join("\n");
 
-    // --- Відправка в Telegram ---
+    // --- Р’С–РґРїСЂР°РІРєР° РІ Telegram ---
     const tg = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

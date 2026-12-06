@@ -15,6 +15,7 @@
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fandom.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <div class="bg-ambient" aria-hidden="true">
@@ -156,7 +157,7 @@
         <div class="products-grid" id="catalog-grid"></div>
 
         <div class="empty-catalog glass-card" id="empty-catalog" hidden>
-          <div class="empty-emoji" aria-hidden="true">🔍</div>
+          <div class="empty-emoji" aria-hidden="true">������</div>
           <h3>Упс, такий лут не знайдено</h3>
           <p>Спробуй змінити запит або скинути фільтри, щоб побачити весь асортимент.</p>
           <button type="button" class="btn btn-primary" id="reset-filters-btn">Показати всі товари</button>
@@ -197,6 +198,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
           <span>TikTok @geek.market</span>
         </a>
+        <button type="button" class="admin-trigger-btn" id="open-admin-btn">
+          <span aria-hidden="true">⚙️</span>
+          <span>Адмін-вхід</span>
+        </button>
       </div>
     </div>
 
@@ -204,6 +209,96 @@
       <p>&copy; 2026 GeekMarket. Демо-версія сайту. Ціни та наявність уточнюйте в магазині.</p>
     </div>
   </footer>
+
+  <!-- Плаваюча панель адміна -->
+  <div class="admin-bar" id="admin-bar" hidden>
+    <span class="admin-bar-status">Адмін-режим</span>
+    <button type="button" class="btn btn-primary btn-sm" id="admin-add-btn">+ Додати товар</button>
+    <button type="button" class="btn btn-outline btn-sm" id="admin-logout-btn">Вийти</button>
+  </div>
+
+  <!-- Модальне вікно входу та редагування товарів -->
+  <div class="admin-modal-backdrop" id="admin-modal-backdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="admin-modal-header">
+        <h2 id="admin-modal-title">Вхід для адміністратора</h2>
+        <button type="button" class="close-cart-btn" id="close-admin-modal" aria-label="Закрити">&times;</button>
+      </div>
+
+      <!-- Форма входу -->
+      <form class="admin-form" id="admin-login-form">
+        <p class="admin-note">Увійди під обліковим записом адміністратора, щоб додавати товари, змінювати ціни, фото та видаляти позиції.</p>
+        <div class="form-group">
+          <label for="admin-email">Email</label>
+          <input type="email" id="admin-email" class="form-control" placeholder="admin@geekmarket.ua" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Пароль</label>
+          <input type="password" id="admin-password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <span class="form-error" id="admin-login-error" hidden></span>
+        <button type="submit" class="btn btn-primary btn-full" id="admin-login-submit">Увійти</button>
+      </form>
+
+      <!-- Форма додавання / редагування товару -->
+      <form class="admin-form" id="admin-product-form" hidden>
+        <input type="hidden" id="admin-prod-id">
+        <input type="hidden" id="admin-prod-existing-img">
+
+        <div class="form-group">
+          <label for="admin-prod-title">Назва товару <span class="required">*</span></label>
+          <input type="text" id="admin-prod-title" class="form-control" placeholder="Наприклад: Фігурка Ху Тао 18 см" required maxlength="120">
+        </div>
+
+        <div class="admin-row-2">
+          <div class="form-group">
+            <label for="admin-prod-fandom">Фандом <span class="required">*</span></label>
+            <select id="admin-prod-fandom" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="admin-prod-category">Категорія <span class="required">*</span></label>
+            <select id="admin-prod-category" class="form-control"></select>
+          </div>
+        </div>
+
+        <div class="admin-row-2">
+          <div class="form-group">
+            <label for="admin-prod-price">Ціна (грн) <span class="required">*</span></label>
+            <input type="number" id="admin-prod-price" class="form-control" min="0" max="50000" placeholder="250" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-prod-emoji">Емодзі (якщо без фото)</label>
+            <input type="text" id="admin-prod-emoji" class="form-control" placeholder="������" maxlength="6">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-prod-desc">Опис товару</label>
+          <textarea id="admin-prod-desc" class="form-control admin-textarea" placeholder="Короткий опис, розмір, матеріал..." maxlength="350"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-prod-file">Зображення товару</label>
+          <div class="upload-box">
+            <input type="file" id="admin-prod-file" accept="image/*">
+            <div class="upload-preview-wrap" id="upload-preview-wrap" hidden>
+              <img src="" alt="Прев'ю товару" class="upload-preview-img" id="upload-preview-img">
+              <button type="button" class="btn btn-outline btn-sm" id="remove-prod-photo-btn">Прибрати фото</button>
+            </div>
+            <span class="admin-note">Можна завантажити фото з телефону або ПК (до 5 МБ).</span>
+          </div>
+        </div>
+
+        <label class="admin-checkbox-row">
+          <input type="checkbox" id="admin-prod-new">
+          <span>Показувати в розділі «Гарячі новинки» (New)</span>
+        </label>
+
+        <span class="form-error" id="admin-prod-error" hidden></span>
+        <button type="submit" class="btn btn-primary btn-full" id="admin-prod-submit">Опублікувати товар</button>
+      </form>
+    </div>
+  </div>
 
   <div class="cart-backdrop" id="cart-backdrop" hidden></div>
 
@@ -215,7 +310,7 @@
 
     <div class="cart-drawer-body">
       <div class="cart-empty" id="cart-empty">
-        <div class="cart-empty-icon" aria-hidden="true">🛒</div>
+        <div class="cart-empty-icon" aria-hidden="true">������</div>
         <h3>Кошик поки порожній</h3>
         <p>Додай фігурку, значок або картки з каталогу, щоб оформити замовлення.</p>
         <button type="button" class="btn btn-primary" id="cart-go-catalog">До каталогу</button>
@@ -268,6 +363,10 @@
   </aside>
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Telegram Mini App SDK та Supabase SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script src="prices.js"></script>
   <script src="products.js"></script>
